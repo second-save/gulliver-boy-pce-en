@@ -1,6 +1,7 @@
-# Status (2026-12-07, session 1 end)
+# Status (2026-12-08, session 5 end)
 
-- **Phase:** 1-3 (recon done for text; identity/repack path proven on one resource). No English build yet.
+- **Phase:** 7-8. `python3 -X utf8 tools/build.py` -> build/en (all text English except graphics and debug
+  menus); in-game QA only up to the classroom and camp menu. Next: warp tool, graphics text (see Next).
 - **Existing translations:** none for the PC Engine CD version (2026-12-07 search).
 
 ## Done
@@ -63,7 +64,32 @@
   "School", party name, camp menu day/gold, settings screen. Character names: bank $6A pointer table at $9F29.
 - Left Japanese in the menu: tab graphics (道具 ? ? 状態 ? 設定), window colour names (2-byte slots: 黒...).
 
+## Session 5 (2026-12-08)
+- PCE-only bank messages translated: text/pce_only.json keyed "0xSECTOR/res/msg" (first place a message
+  appears; satmap.pce_only). 22,940 / 22,942 bank messages English (the 2 left are a false bank, 0x282/15).
+  Entries with "override": true replace the Saturn English: battle template lines (0x4022/80-81, shared by every
+  battle module) and two inn lines (0x2042/92) were shortened so every module fits.
+- build.py recompresses only header-listed records now (no `lz_likely` step): unlisted mode 1/2 records may be
+  read raw. Names patched INTO unlisted records are fine: their text exists only in the decoded data, so the game
+  must decompress them (same LZ mode is kept).
+- names.py: inline script strings are matched piece by piece against the Saturn entries cut at the same control
+  codes (`segments`, `_skel`: same codes in the same order, else no match); starts tried at every lead byte.
+  Hand entries in text/pce_names.json for pieces with no Saturn split (battle prompts "Which item?", the casino
+  card game, battle debug names, the "Yet more futile fighting..." line split in 4 slots). Enemy names come from
+  the Saturn list (e.g. "Killer Scorpio").
+- Left Japanese on purpose: debug-only modules (debug village / test menus: 0x402, 0x442, 0x2c2, 0x382, 0x4c2,
+  0x2e2, 0x302, 0x3c2, 0x3e82, 0x482, 0x282, 0x242...) and two credit/debug strings too long for their slot.
+- Verified in-game (cold boot, build/en): classroom dialogue, banner, camp menu, settings screen. NOT seen yet:
+  any battle, shop, inn, save screen, dev room, ending: no route past the classroom (scripted walking found the
+  seat but the scene does not advance; the teacher is the robot on the right).
+
 ## Next
+0. Debug/warp tool (skill phase 2): find the module-change request in RAM (or the debug village entry) to reach
+   a town, a battle and the save screen from a cold boot; then QA those screens (battle box is one line).
+0b. Graphics text: camp menu tabs (道具 ? ? 状態 ? 設定), window colour names, title, battle command icons.
+   Saturn's tools/gfx_labels.py approach; PCE tiles in VRAM (dump with Mesen).
+
+## Older next steps (sessions 1-3, mostly done)
 1. Find the resource-chain parser by mode (the loader around $5060-$5108 dispatches on the mode byte; dump at
    work/emu/d17499/pceMemory.bin) -> correct record sizes for every mode -> true chain end and free space per module.
 2. Growth: once the chain end is known, shift later resources (free space = 0xF800 - chain end?).
