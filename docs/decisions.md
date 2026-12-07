@@ -15,3 +15,5 @@ project defaults earlier translation projects settled on, applied without asking
 | Credits | left in Japanese unless they are plain text in the script | translate |
 | Graphics text | in scope, but done after the script; listed in docs/re/graphics.md | |
 | Release | patch + README only, never the game data; publish only on the user's say-so | |
+| Fixed names (PCE) | replaced in their own slot (English + zero-width PAD up to the Japanese byte length), so pointers and 00-counting lookups both keep working; ~70 names longer than their slot are shortened in text/pce_names.json (e.g. Bondage Wax, Fire/Ice/Mind/Ward Tag, Decoy, status Psn/Po/Hex/KO/Daze, coin unit "G") | repack whole lists (needs the lookup code: not found yet) |
+| Credits (PCE) | staff names translated where the Saturn script has them; centring spaces dropped when they do not fit | |

@@ -53,8 +53,11 @@ def main():
     vwf_patch.apply(iso)
     sat = satmap.saturn()
     by_mod = {}
-    for s, k, b, msgs in satmap.pce_messages(orig):
+    banks = satmap.pce_messages(orig)
+    for s, k, b, msgs in banks:
         by_mod.setdefault(s, []).append((k, msgs))
+    for kk, e in satmap.pce_only(orig, banks).items():  # PCE-only messages (text/pce_only.json)
+        sat.setdefault(kk, e)
     only = {int(x, 0) for x in a.only.split(",")} if a.only else None
     # fixed names (tools/names.py): raw records patched in place now, LZ ones join their module's rewrite
     name_new, nskip = {}, set()

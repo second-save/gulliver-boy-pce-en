@@ -51,6 +51,25 @@ def pce_messages(d):
     return out
 
 
+ONLY = Path(__file__).resolve().parents[1] / "text/pce_only.json"
+
+
+def pce_only(d, banks=None):
+    """text/pce_only.json {"0xSECTOR/resource/message": English, or {"en", "id"}} (PCE-only messages, first place
+    each appears) -> {key: entry} shaped like saturn(): jp = the PCE message in Saturn tag form."""
+    import textfmt
+    want = json.loads(ONLY.read_text()) if ONLY.exists() else {}
+    out = {}
+    for s, k, _, msgs in banks or pce_messages(d):
+        for i, m in enumerate(msgs):
+            w = want.get(f"{s:#x}/{k}/{i}")
+            if w:
+                e = w if isinstance(w, dict) else {"en": w}
+                jp = textfmt.msg_to_text(m).replace("{n}", "\n")
+                out[key(jp)] = {"jp": jp, "en": e["en"], "id": e.get("id", f"{s:#x}/{k}/{i}")}
+    return out
+
+
 def msg_jp(pages):
     return "".join(p.decode("cp932", "replace") for p in pages)
 

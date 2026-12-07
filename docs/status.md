@@ -42,8 +42,26 @@
 - VWF written: tools/vwf/vwf.s (wla-huc6280), tools/vwf_patch.py, encoding tools/en_encode.py (PCE slot layout),
   Saturn latin12 font; tests/test_vwf.py. tools/build.py inserts the Saturn English into every matched bank
   (22,679/22,942 messages; 16 modules do not fit yet: 0x2042, 0x3542 and 14 battle modules >= 0x4002).
-- OPEN: VWF builds go black around frame 17000 (before the classroom); bisecting (tools/test_vwf_parts.py,
-  test_vwf_ranges.py, tools/lua/execrange.lua). The location banner uses the half-width path ($8849, frame 17543).
+- (fixed in session 4) VWF builds went black: see below.
+
+## Session 4 (2026-12-07)
+- VWF works in-game (classroom dialogue, banner): three bugs fixed. (1) `wlalink -b` drops the empty space before
+  the first byte, so every chunk was copied from the wrong offset: link with `-r` (whole banks). (2) $3664-$3683 is
+  plane 3 of every tile ($8B13/$8B6D), kept filled by the window: never clear it. (3) an anonymous `bcc +` in the
+  slot-skip loop jumped forward into `found`. Crash screens: BRK handler at $4CF0 prints and loops at $4D2D.
+- `tools/build.py` -> build/en: all matched banks in English, every module fits. Modules that grow get their
+  other LZ records recompressed (header-listed ones first, then unlisted mode 1/2 records that decode to their
+  exact end: `gbdisc.lz_likely`, evidence not proof; build output lists them: 0x2042, 0x3542, 0x4002, 0x4022,
+  0x4222, 0x4242, 0x4562, 0x4722, 0x4742 use 1-8 of them). Cold boot -> classroom English dialogue OK.
+- Probes: tools/lua/lastpcs.lua (last 200 PCs before a stop range), readwatch.lua (reads/writes of a memory
+  range), ramdump.lua prints PC/SP. zsh does not word-split `$r`: in loops use `${=r}`. macOS has no `timeout`.
+- PCE-only messages: tools/near.py -> work/near.json (187 unique, with the closest Saturn entry).
+- Fixed strings outside banks: tools/names.py (work/names.tsv; build.py applies it). Runs of Shift-JIS ending at a
+  00 or a control code, in every resource and in the resident banks ($69-$6C, $70-$72, $6E/$6F raw on disc);
+  the start is chosen by the translation (Saturn string with the same Japanese, or text/pce_names.json, which
+  wins). 1-2 character strings only between 00/ASCII and 00 (code can look like them). Seen in-game: banner
+  "School", party name, camp menu day/gold, settings screen. Character names: bank $6A pointer table at $9F29.
+- Left Japanese in the menu: tab graphics (道具 ? ? 状態 ? 設定), window colour names (2-byte slots: 黒...).
 
 ## Next
 1. Find the resource-chain parser by mode (the loader around $5060-$5108 dispatches on the mode byte; dump at
