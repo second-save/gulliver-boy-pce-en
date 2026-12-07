@@ -18,12 +18,14 @@ PAD = '<pad>'
 # PC Engine layout (differs from the Saturn's): byte = glyph slot | 0x80, slots 0x20-0x5F and 0x6B-0x7F (bytes
 # A0-DF, EB-FF: never Shift-JIS lead bytes the game uses). Slots 0x20-0x5F follow ASCII where ASCII has the
 # character, because the game's half-width ASCII path draws ASCII code c with slot c (tools/vwf/vwf.s).
-SLOTS = {' ': 0x20, PAD: 0x24, '…': 0x2A, '“': 0x3C, '”': 0x3E, '‘': 0x40, 'é': 0x23}
+# '×' in slot 0x2A: the game prints half-width ASCII '.' as its × (shop "× 1"; the old font drew × there), and
+# tools/vwf/vwf.s sends ASCII '.' to this slot; English '.' (byte 0xAE) keeps slot 0x2E
+SLOTS = {' ': 0x20, PAD: 0x24, '…': 0x3D, '×': 0x2A, '“': 0x3C, '”': 0x3E, '‘': 0x40, 'é': 0x23}
 SLOTS.update({c: ord(c) for c in '!"\'()+,-./0123456789:;?%&ABCDEFGHIJKLMNOPQRSTUVWXYZ'})
 SLOTS.update({c: s for c, s in zip('abcdefghijklmnopqrstuvwxyz', [*range(0x5B, 0x60), *range(0x6B, 0x80)])})
 CHARSET = list(SLOTS)
 CODES = [s | 0x80 for s in SLOTS.values()]
-assert len(set(CODES)) == len(CHARSET) == 84 and all(0xA0 <= b < 0xE0 or b >= 0xEB for b in CODES)
+assert len(set(CODES)) == len(CHARSET) == 85 and all(0xA0 <= b < 0xE0 or b >= 0xEB for b in CODES)
 ENC = dict(zip(CHARSET, CODES))
 ENC['’'] = ENC["'"]
 DEC = {v: k for k, v in zip(CHARSET, CODES)}

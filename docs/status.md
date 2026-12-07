@@ -92,10 +92,18 @@
   ＡＢＣＤＥ table -> " A B C D E": "Tektite B"). Field prompt "{a0}は どの{a1}を使う？" -> "{a0}: Use {a1}?"
   via context keys in text/pce_names.json ("0|は| ": short pieces between control codes, tools/names.py _ctx_key).
 
+- Shop/inn/save QA by warp (Yugo Port, module 0x742: map 0x233 town, 0x236 item shop, 0x237 inn; walk up from the
+  door ~95 frames, press i). Saving = the inn's morning prompt (no save in the camp menu). Fixed: names.py missed
+  strings whose end hid behind a misaligned pair ("…ヤキ 00": END now overlapping; +579 strings English, none
+  changed: Kabayaki, enemy names, newspaper headlines); shop "× 1" (the game prints half-width ASCII '.' as its ×:
+  vwf.s sends it to a new × glyph in slot 0x2A, '…' moved to slot 0x3D); save-menu "はい" (" Yes": the cursor
+  cell clips a first letter, the original pads with a space); status "バリア" -> "Shield"; casino
+  "BIG&SMALL: play it?". The "LV 3 / place / 0:01" slashes are the original's.
+
 ## Next
-0. More QA by warp: a town with a shop and an inn, the save screen (camp menu or save point), a story battle with
-   a boss line; pick map ids/entries from the lib $24 call scan (calls with X/Y/A immediates), walk to NPCs with
-   tools/step.sh or reroute their talk handlers (TM2_JMP, handlers from the module's event table).
+0. More QA by warp: a story battle with a boss line, other towns' shops (prices/item lists), selling, the
+   ending/credits; map ids/entries from the lib $24 call scan; NPCs by walking (tools/step.sh) or rerouted
+   talk handlers (TM2_JMP, handlers from the module's event table).
 0b. Graphics text: camp menu tabs (道具 ? ? 状態 ? 設定), window colour names, title, battle command icons.
    Saturn's tools/gfx_labels.py approach; PCE tiles in VRAM (dump with Mesen).
 

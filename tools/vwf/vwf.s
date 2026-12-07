@@ -54,7 +54,10 @@ BANKS 2
 
 ; ---- chunk A: $8849-$88E7 (old half-width draw) ----------------------------------------------------------
 .ORGA $8849
-ascii:  clc                     ; A = ASCII - $20
+ascii:  cmp #$0E                ; A = ASCII - $20; '.' is the old font's x (shop "x 1"): draw slot $2A
+        bne notdot
+        lda #$0A
+notdot: clc
         adc #$20
 index:  sta v_idx               ; A = slot
         lda #3

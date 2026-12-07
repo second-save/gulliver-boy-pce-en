@@ -26,7 +26,8 @@ OWN = ROOT / "text/pce_names.json"  # {Japanese: English} for names with no Satu
 RESIDENT = ((0x21000, 0x29000), (0x3001000, 0x3007000), (0x3019000, 0x301D000))
 
 
-END = re.compile(rb"(?:[\x81-\x9f\xe0-\xea][\x40-\x7e\x80-\xfc])(?=[\x00-\x7f])")
+# every candidate end, overlapping: "83 84 83 4c 00" (ヤキ) also matches "84 83" + "4c", which would hide the real end
+END = re.compile(rb"(?=[\x81-\x9f\xe0-\xea][\x40-\x7e\x80-\xfc][\x00-\x7f])")  # zero-width: end = start + 2
 
 
 def _lead(c):
@@ -40,7 +41,7 @@ def find(data):
     aligned suffix that has English; with none, the longest one (listed, never patched)."""
     out, taken = [], -1
     for m in END.finditer(data):
-        z = m.end()
+        z = m.start() + 2
         p0 = z
         while p0 >= 2 and _lead(data[p0 - 2]) and 0x40 <= data[p0 - 1] <= 0xFC and data[p0 - 1] != 0x7F:
             p0 -= 2
