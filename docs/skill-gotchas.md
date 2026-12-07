@@ -1,0 +1,2 @@
+- assets/settings.json + scripts/hooks/pre-commit: both call `python`, which macOS (Homebrew) doesn't have; the hook failed with "python: command not found". Changed to `python3` in this repo's copies.
+- references/emulator-qa.md: emu.py has no PC Engine CD support; this repo reuses the Tengai II Mesen harness (tools/run_emu.sh + boot.lua, TM2_* env vars) and adds tools/lua/ramdump.lua (dumps pceMemory/card/CD/ADPCM/VRAM after loading a state).
