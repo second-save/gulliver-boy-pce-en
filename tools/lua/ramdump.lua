@@ -21,7 +21,7 @@ emu.addEventCallback(function()
   -- MPR bank registers
   local s = emu.getState()
   local f = io.open(OUT .. "/mpr.txt", "w")
-  for i = 0, 7 do f:write(string.format("%02X ", s["cpu.mpr" .. i] or s["memoryManager.mpr" .. i] or -1)) end
+  for i = 0, 7 do f:write(string.format("%02X ", s["memoryManager.mpr[" .. i .. "]"] or 0)) end
   f:close()
   emu.stop(0)
 end, emu.eventType.endFrame)

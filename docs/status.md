@@ -34,6 +34,17 @@
   a multiple of 4 sectors (same number of 8 KiB banks, the tested case), except 0x3542 (~2 bytes short: noise;
   recompress more records or trim). The 0x20-spaced modules from 0x4002 (battle?) are loaded another way: TODO.
 
+## Session 3 (2026-12-07)
+- Dialogue reached: classroom, walk to the left column, face up, `i` -> classmate (0x7C2 res 4 msg 3).
+  `tools/route_talk.sh CUE OUT [X] [cold|STATE]`. Cold boots: empty backup RAM, never in parallel (every build
+  shares one .sav name: a save moves the title cursor to Continue and breaks fixed-frame routes).
+- Text engine documented (docs/re/README.md "Text engine"); ASCII already renders (8 px, 30 chars/line).
+- VWF written: tools/vwf/vwf.s (wla-huc6280), tools/vwf_patch.py, encoding tools/en_encode.py (PCE slot layout),
+  Saturn latin12 font; tests/test_vwf.py. tools/build.py inserts the Saturn English into every matched bank
+  (22,679/22,942 messages; 16 modules do not fit yet: 0x2042, 0x3542 and 14 battle modules >= 0x4002).
+- OPEN: VWF builds go black around frame 17000 (before the classroom); bisecting (tools/test_vwf_parts.py,
+  test_vwf_ranges.py, tools/lua/execrange.lua). The location banner uses the half-width path ($8849, frame 17543).
+
 ## Next
 1. Find the resource-chain parser by mode (the loader around $5060-$5108 dispatches on the mode byte; dump at
    work/emu/d17499/pceMemory.bin) -> correct record sizes for every mode -> true chain end and free space per module.

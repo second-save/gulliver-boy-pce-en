@@ -111,12 +111,16 @@ def rewrite_module(iso, sector, new, grow=None, max_count=None):
         else:
             out += iso[off:off + 2 + cs]
     out += b"\0\0"
-    ci = COUNTS + (sector - 2) // 64
     need = -(-len(out) // 2048)
-    if need > iso[ci]:
-        assert max_count and need <= max_count, f"module {sector:#x} needs {need} sectors, loads {iso[ci]}"
-        iso[ci] = need
-    free = iso[ci] * 2048 - len(out)
+    if sector < 0x4002 and (sector - 2) % 64 == 0:  # 256-entry count table covers the 64-sector slots
+        ci = COUNTS + (sector - 2) // 64
+        if need > iso[ci]:
+            assert max_count and need <= max_count, f"module {sector:#x} needs {need} sectors, loads {iso[ci]}"
+            iso[ci] = need
+        free = iso[ci] * 2048 - len(out)
+    else:  # loaded by other code (battle modules from 0x4002): stay inside the sectors the chain used
+        free = -(-(end + 2) // 2048) * 2048 - len(out)
+        assert free >= 0, f"module {sector:#x} (no count entry) grows past its last sector by {-free} bytes"
     iso[o:o + len(out)] = out
     iso[o + len(out):o + max(end + 2, len(out))] = bytes(max(end + 2, len(out)) - len(out))
     return free

@@ -51,7 +51,29 @@ of the header pattern). 312 header-pattern hits.
   JP chars); 9,376 of them (95%) are verbatim Saturn pages.
 - Not yet covered: text outside banks (item/enemy/spell names, menus: plain Shift-JIS in code/data, e.g. the item
   prompt strings at disc 0x2802E56, 00-terminated, `k1c5`/`a0` codes), the ~445 PCE-only pages, graphics text.
-- Font: TODO (System Card 12x12 kanji ROM via EX_GETFNT likely, as in Tengai II).
+## Text engine (bank $6B, card RAM, mapped at $8000; on disc raw at 0x25000; dump work/emu/dd = dialogue open)
+- `$8563` draws the string at `$E000,Y`: 00 ends; < $60 half-width ASCII: `$84` bit 6 set -> software 8 px font
+  (`$8588`: A-$20 -> `$8657` -> `$8849`), clear -> pre-loaded VRAM tiles (`$8826`); $60-$7F control codes via
+  `JMP ($8790,X)`; >= $80 Shift-JIS -> `$88ED`: BIOS EX_GETFNT 12x12 (`$E060`, zp $FF = 1) into `$3644`.
+- Bitmap text: every 8 px column of a window gets its own tile pair (top, top+$10 words) from a per-window pool
+  (`$87C4`, BRK "KANJI_OVERFLOW" when `$F01E` reaches `$EDFD`); `$85` = next fresh column, `$86` = row, `$82` =
+  window, `$84` bit 4 = column `$85`-1 half filled (kanji = 12 px = 1.5 columns), `$F08A/B` = that column's tile.
+  `$8B13 X` writes buffer column X as a fresh tile, `$8B6D X` ORs it in (reads VRAM back), `$8A25` sets the BAT
+  cell. Colour = `$84` bits 0-2 (self-modified STA/STZ per plane), plane 3 = shadow buffer `$3664` (`$83` bit 6).
+- Dialogue window: `$83` = $1A (no shadow), `$84` = $47; 30 columns (240 px), 3 lines; Japanese lines <= 228 px.
+- Half-width font = system chain records 3 (2 tile indexes per char) and 4 (1bpp 8x8 tiles), fetched with
+  `$8022 A` (record A of the chain at bank `$68+$EDF8` = $74, disc 0x3009000 = module 0x6002+0x10 sectors).
+- Resident bank $70 (`$6000`) = module 0x6002 (boot loads 12 sectors at 0x6002 into bank $70, 16 at 0x6012
+  into $74, 8 at 0x6032 into $6E: loader `$92DF` = base + $6000 sectors). Its padding $7EEB-$7FFF is FF.
+  Disc copies at 0x5002/0x5012 differ and are never loaded (boot -> classroom trace).
+
+## VWF (`tools/vwf/vwf.s`, `tools/vwf_patch.py`, encoding `tools/en_encode.py`)
+- Hook at `$856D` (bytes >= $80): $A0-$DF and $EB-$FF are English, slot = byte & $7F; the old half-width
+  routines (`$8849-$88E7`, `$8AB8-$8B12`, only caller `$8658`) are replaced, half-width ASCII c draws slot c;
+  draw/state code in bank $70's padding at `$7EF0`. Font = Saturn's hand-drawn latin12 in records 3 (128 header
+  bytes: advance<<4 | first row) and 4 (ink rows, bit 0 = last row), both chain copies.
+- Fill state: v_cur (pixels used in column `$85`-1), valid while `$84` bit 4 is set and `$85` = v_col;
+  otherwise 4 (after a kanji) or 0. No drop shadow (shadow plane cleared).
 
 ## Emulator facts
 - Title ~frame 1500; New Game at 3000 (`i`); intro movies (HuVideo) to ~17000; classroom (Magic School) at ~17580,

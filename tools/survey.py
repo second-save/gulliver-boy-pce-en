@@ -36,6 +36,17 @@ def parse_bank(b):
     return msgs
 
 
+def bank_bytes(msgs):
+    """Inverse of parse_bank."""
+    out = bytearray()
+    for pages in msgs:
+        out.append(len(pages))
+        for p in pages:
+            assert len(p) < 256, p
+            out += bytes([len(p)]) + p
+    return bytes(out + b"\0")
+
+
 def jp_only(s):
     return re.sub(r"[\x00-\x7f]", "", re.sub(r"\{[^}]*\}", "", s))
 
