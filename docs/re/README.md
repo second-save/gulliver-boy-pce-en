@@ -17,6 +17,22 @@ of the header pattern). 312 header-pattern hits.
 - Loader (classroom, frame ~17500): $5060-$5108 in the bank mapped at $4000; `JSR $3A19` + 3 inline bytes is a far
   call; for a code resource the first two decoded bytes are the size, the rest is copied to $8000 (MPR4 = $F093).
 
+## Module loading and records (2026-12-07, session 2; code in bank $6A = card RAM $4000-$5FFF, dump d17499)
+- Module i (0x40-slot area) = sectors `i*0x40 + 2`, loaded count = byte i of the table at **disc offset 0x2000**
+  (boot program, RAM $267C; ~0xF9 entries; read by $3BDB/$5801/$5B5A). The classroom is i = 0x1F (0x7C2, 31
+  sectors, destination bank $78 chosen by the caller via zp $00,X). Count = the chain's length in sectors for
+  every checked module. Raising a count works (classroom 31 -> 32 with a grown chain: RAM matches the disc image).
+  The loader copies through the **Arcade Card** ports ($1A00, $1A30-$1A39; $5B80-$5C3B): Mesen emulates one.
+- Modules at 0x4002+ sit on 0x20-sector spacing and are not described by this table (battle?): TODO.
+- Records (seek: far call 05/01 = $90B4): every record is u16 size + size bytes; size 0 ends the chain; the
+  module header is record 0, so the header's resource numbers are 1-based record indexes. Header entry = u16 id
+  (the loader compares $97/$98) + record number.
+- Opening a record for reading (far call 07/00 = $8008): first byte = method < 5 -> $4015 jumps to: 0 raw ($4141),
+  1 LZ ($4188), 2 dual LZ ($41D2), 3 ($4144) and 4 ($4160) bit-stream decoders (not decoded). Ring write positions
+  and pending copies are reset, **the rings are not cleared**. Records read through 06/00 only have no method byte:
+  a record starting with 01/02 is not necessarily LZ. Certainly LZ: header-listed records with method 1/2 and the
+  message banks (validated by content).
+
 ## LZ (`tools/lz.py`), reader `$4015` (live code; `$4129` = raw byte from ($6E), refills a 256-byte buffer at $2C47?)
 - 256-byte ring cleared to 0, write position 0. Flags MSB first, 1 = literal. Reference = 1 byte absolute ring
   offset + 4-bit length (+2); lengths packed two per byte, high nibble first, byte read when the first is needed.

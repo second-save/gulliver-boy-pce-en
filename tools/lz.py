@@ -78,13 +78,15 @@ def decompress(data, pos, end, rings=1, size=None):
 
 
 def _tokens(data):
-    """Greedy LZ parse of one ring's byte sequence -> [(None, byte) | (ring_offset, length)].
+    """Optimal LZ parse of one ring's byte sequence -> [(None, byte) | (ring_offset, length)].
     The ring starts zeroed with write position 0, so out[i] sits in slot i & 0xFF and 'positions' before 0 read
     as zero bytes; a copy may overlap the bytes it writes (distance 1..256)."""
     n = len(data)
     at = lambda j: data[j] if j >= 0 else 0  # noqa: E731
     heads = {}
     toks = []
+    maxl = [0] * n
+    maxj = [0] * n
     i = 0
     while i < n:
         best_l, best_j = 1, 0
@@ -101,19 +103,33 @@ def _tokens(data):
                     best_l, best_j = l, j
                     if l == lim:
                         break
-        if best_l >= 2:
-            toks.append(((best_j) & 0xFF, best_l))
-            step = best_l
-        else:
+        maxl[i], maxj[i] = (best_l, best_j) if best_l >= 2 else (0, 0)
+        if i + 1 < n:
+            lst = heads.setdefault(data[i:i + 2], [])
+            lst.append(i)
+            if len(lst) > 64:
+                del lst[0]
+        i += 1
+    # optimal parse: a literal costs 9 bits (flag + byte), a reference 13 (flag + offset + length nibble)
+    INF = 1 << 60
+    cost = [INF] * (n + 1)
+    choice = [0] * (n + 1)
+    cost[n] = 0
+    for i in range(n - 1, -1, -1):
+        cost[i] = cost[i + 1] + 9
+        choice[i] = 1
+        for ln in range(2, maxl[i] + 1):
+            c = cost[i + ln] + 13
+            if c < cost[i]:
+                cost[i], choice[i] = c, ln
+    i = 0
+    while i < n:
+        if choice[i] == 1:
             toks.append((None, data[i]))
-            step = 1
-        for k in range(i, i + step):
-            if k + 1 < n:
-                lst = heads.setdefault(data[k:k + 2], [])
-                lst.append(k)
-                if len(lst) > 64:
-                    del lst[0]
-        i += step
+            i += 1
+        else:
+            toks.append((maxj[i] & 0xFF, choice[i]))
+            i += choice[i]
     return toks
 
 
@@ -127,41 +143,42 @@ def compress(data, rings=1, target=None):
     if target is None or len(raw) == target:
         return raw
     assert len(raw) < target, f"stream {len(raw)} > target {target}"
-    # Lengthen: split the last remaining reference of length >= 2 into (ref of len-1, literal) or 2 literals.
-    while True:
-        for k in range(rings):
-            for t in range(len(subs[k]) - 1, -1, -1):
+    # Lengthen by weakening references (shorten by one + a literal, or all literals) until the length is exact.
+    # Byte counts move in steps that depend on flag/nibble packing, so retry in other orders when stuck.
+    import random
+    rng = random.Random(0)
+    base = [list(s) for s in subs]
+    for attempt in range(40):
+        subs = [list(s) for s in base]
+        cur = len(raw) if attempt == 0 else len(_encode(data, subs, rings))
+        while cur < target:
+            refs = [(k, t) for k in range(rings) for t, (o, _) in enumerate(subs[k]) if o is not None]
+            if attempt:
+                rng.shuffle(refs)
+            else:
+                refs.reverse()
+            for k, t in refs:
                 off, ln = subs[k][t]
-                if off is None:
-                    continue
-                # position of this token's bytes in the sub-stream
                 pos = sum(1 if o is None else l for o, l in subs[k][:t])
                 sub = data[k::rings]
-                repl = [(None, sub[pos + i]) for i in range(ln)]
-                old = subs[k][t]
-                subs[k][t:t + 1] = repl
-                raw2 = _encode(data, subs, rings)
-                if len(raw2) <= target:
-                    raw = raw2
-                    if len(raw) == target:
-                        return raw
-                    break
-                # too long: try a shorter split (ref of ln-1 + 1 literal)
-                subs[k][t:t + ln] = [old]
-                if ln > 2:
-                    subs[k][t:t + 1] = [(off, ln - 1), (None, sub[pos + ln - 1])]
-                    raw2 = _encode(data, subs, rings)
-                    if len(raw2) <= target:
-                        raw = raw2
-                        if len(raw) == target:
-                            return raw
+                for repl in ([(off, ln - 1), (None, sub[pos + ln - 1])] if ln > 2 else None,
+                             [(None, sub[pos + i]) for i in range(ln)]):
+                    if repl is None:
+                        continue
+                    trial = subs[k][:t] + repl + subs[k][t + 1:]
+                    others = subs[:k] + [trial] + subs[k + 1:]
+                    n2 = len(_encode(data, others, rings))
+                    if n2 <= target:
+                        subs, cur = others, n2
                         break
-                    subs[k][t:t + 2] = [old]
+                else:
+                    continue
+                break
             else:
-                continue
-            break
-        else:
-            raise ValueError(f"cannot reach target {target} (at {len(raw)})")
+                break  # stuck: try another order
+        if cur == target:
+            return _encode(data, subs, rings)
+    raise ValueError(f"cannot reach target {target} (at {len(raw)})")
 
 
 def _encode(data, subs, rings):

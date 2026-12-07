@@ -94,18 +94,15 @@ def main():
         grow[s] = grow.get(s, 0) + len(lz.compress(bytes(new), mode)) - old_c
     print(f"{len(banks)} banks, {tot} messages, {hit} matched to Saturn ({hit / tot:.1%}), {len(miss)} unique unmatched")
     Path("work/unmatched.txt").write_text("\n".join(sorted(miss.values())))
-    mods = gbdisc.modules(d)
     over = 0
-    for s, nxt in zip(mods, mods[1:] + [len(d) // 2048]):
-        if s not in grow:
-            continue
-        res = gbdisc.resources(d, s, nxt * 2048)
-        off, mode, cs = res[-1]
-        end = off + 2 + cs - s * 2048 + 2
-        if end + grow[s] > 0x10000:
+    for s in sorted(grow):
+        end = gbdisc.chain_end(d, s) + 2
+        room = -(-end // 2048) * 2048 - end
+        if grow[s] > room:
             over += 1
-            print(f"  module {s:#x}: chain end {end:#x} + {grow[s]} -> {end + grow[s]:#x} > 64 KiB")
-    print(f"{over} modules over 64 KiB with English (estimate; growth total {sum(grow.values())} bytes)")
+            print(f"  module {s:#x}: chain end {end:#x}, +{grow[s]} bytes, room in last sector {room}")
+    print(f"{over} of {len(grow)} modules outgrow their last sector with English "
+          f"(estimate; growth total {sum(grow.values())} bytes)")
 
 
 if __name__ == "__main__":

@@ -76,6 +76,52 @@ def replace(iso, off, mode, cs, data):
     return spare
 
 
+COUNTS = 0x2000  # disc offset of the module sector-count table (RAM $267C): module i = sectors i*64+2 ..,
+# loaded count = byte i (read by $3BDB/$5801/$5B5A; destination bank chosen by the caller)
+MODULE = 0x20000  # a whole 64-sector slot; the chain (record 0 = header) ends with a 00 00 size
+# Record format, from the seek routine (bank $6A $90B4, far call 05/01): every record is u16 size + size bytes,
+# whatever the mode; a size of 0 ends the chain; the header is record 0, so header entry numbers are 1-based.
+
+
+def chain_end(d, sector):
+    """-> module offset of the chain's 00 00 terminator, or None if the walk doesn't end on one in 64 KiB."""
+    res = resources(d, sector, sector * 2048 + MODULE)
+    off, mode, cs = res[-1]
+    e = off + 2 + cs
+    return e - sector * 2048 if d[e:e + 2] == b"\0\0" else None
+
+
+def rewrite_module(iso, sector, new, grow=None, max_count=None):
+    """Rebuild the chain of module `sector` in `iso` (bytearray) with {resource index: decoded data} replaced.
+    Later resources shift. The chain must fit the module's loaded sector count (table at COUNTS); with
+    `max_count` the count may be raised up to that value (how much RAM follows each module's destination bank
+    is not known yet, so callers choose). `grow` = {index: extra bytes} pads a stream on purpose (tests).
+    Returns the bytes left in the loaded sectors."""
+    o = sector * 2048
+    end = chain_end(iso, sector)
+    assert end is not None, f"module {sector:#x}: chain does not end with 00 00"
+    n = iso[o] | iso[o + 1] << 8
+    out = bytearray(iso[o:o + n + 2])
+    for k, (off, mode, cs) in enumerate(resources(iso, sector, o + MODULE)):
+        if k in new:
+            raw = lz.compress(new[k], mode)
+            if grow and k in grow:
+                raw = lz.compress(new[k], mode, target=len(raw) + grow[k])
+            out += (len(raw) + 1).to_bytes(2, "little") + bytes([mode]) + raw
+        else:
+            out += iso[off:off + 2 + cs]
+    out += b"\0\0"
+    ci = COUNTS + (sector - 2) // 64
+    need = -(-len(out) // 2048)
+    if need > iso[ci]:
+        assert max_count and need <= max_count, f"module {sector:#x} needs {need} sectors, loads {iso[ci]}"
+        iso[ci] = need
+    free = iso[ci] * 2048 - len(out)
+    iso[o:o + len(out)] = out
+    iso[o + len(out):o + max(end + 2, len(out))] = bytes(max(end + 2, len(out)) - len(out))
+    return free
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
     if a[0] == "ls":

@@ -25,6 +25,15 @@
 - Module loading does not use BIOS CD_READ ($E009 is only called for the boot program at sector $42): the game
   has its own CD streaming; `$4221` refills the raw reader from somewhere via far call `$4032`.
 
+## Session 2 (2026-12-07)
+- Record format, method byte, module count table (disc 0x2000) found: docs/re/README.md "Module loading".
+- `lz.compress` now uses an optimal parse (0.979x Hudson's size) and can hit an exact length.
+- `gbdisc.rewrite_module(iso, sector, {k: data}, max_count=)` rebuilds a chain and raises the count;
+  tested in the emulator: classroom +1500 bytes, count 31 -> 32, RAM identical to the image, room plays normally.
+- Room with the Saturn English (estimate, tools/satmap.py): every table module fits when its count is rounded up to
+  a multiple of 4 sectors (same number of 8 KiB banks, the tested case), except 0x3542 (~2 bytes short: noise;
+  recompress more records or trim). The 0x20-spaced modules from 0x4002 (battle?) are loaded another way: TODO.
+
 ## Next
 1. Find the resource-chain parser by mode (the loader around $5060-$5108 dispatches on the mode byte; dump at
    work/emu/d17499/pceMemory.bin) -> correct record sizes for every mode -> true chain end and free space per module.
