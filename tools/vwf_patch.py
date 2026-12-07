@@ -27,8 +27,10 @@ def assemble():
         obj, link, out = (os.path.join(t, n) for n in ("vwf.o", "vwf.link", "vwf.bin"))
         subprocess.run(["wla-huc6280", "-o", obj, "vwf.s"], cwd=HERE / "vwf", check=True)
         Path(link).write_text(f"[objects]\n{obj}\n")
-        subprocess.run(["wlalink", "-S", "-b", link, out], check=True, capture_output=True)
+        # -r = whole banks (-b drops the empty space before the first byte used, shifting every offset)
+        subprocess.run(["wlalink", "-S", "-r", link, out], check=True, capture_output=True)
         binary = Path(out).read_bytes()
+        assert len(binary) == 0x4000, len(binary)
         sym = {}
         for line in Path(out[:-4] + ".sym").read_text().splitlines():
             parts = line.split()
@@ -37,7 +39,7 @@ def assemble():
     for name, lim in LIMITS.items():
         assert sym[name] <= lim, f"{name} at {sym[name]:#x} > {lim:#x}"
     bank0 = binary[:0x2000]
-    bank1 = binary[0x2000:].ljust(0x2000, b"\0")
+    bank1 = binary[0x2000:]
     ranges6b = [(0x856D, 0x8571), (0x865B, 0x865D), (0x8849, sym["chunkA_end"]), (0x8AB8, sym["chunkB_end"])]
     ranges70 = [(0x7EF0, sym["chunkC_end"])]
     return ([(a, bank0[a - 0x8000:b - 0x8000]) for a, b in ranges6b],

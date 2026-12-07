@@ -47,4 +47,7 @@ s = "Hello, Gulliver! “It’s café time…” 100%"
 assert en_encode.decode_text(en_encode.encode_text(s)) == s.replace("’", "'")
 assert len(en_encode.encode_text("abc")) % 2 == 0
 code6b, code70 = vwf_patch.assemble()  # asserts the chunk limits
+hook = dict(code6b)
+assert hook[0x856D] == bytes.fromhex("4cb88aea") and hook[0x865B] == bytes.fromhex("eaea"), hook[0x856D].hex()
+assert hook[0x8AB8][:2] == bytes.fromhex("c980") and dict(code70)[0x7EF0][:4] == bytes.fromhex("000000ff")
 print("ok", sum(1 for h in hdr if h), "glyphs,", len(rows.rstrip(b"\0")), "row bytes")

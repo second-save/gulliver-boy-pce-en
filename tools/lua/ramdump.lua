@@ -22,6 +22,7 @@ emu.addEventCallback(function()
   local s = emu.getState()
   local f = io.open(OUT .. "/mpr.txt", "w")
   for i = 0, 7 do f:write(string.format("%02X ", s["memoryManager.mpr[" .. i .. "]"] or 0)) end
+  f:write(string.format("\npc %04X sp %02X a %02X x %02X y %02X\n", s["cpu.pc"], s["cpu.sp"], s["cpu.a"], s["cpu.x"], s["cpu.y"]))
   f:close()
   emu.stop(0)
 end, emu.eventType.endFrame)

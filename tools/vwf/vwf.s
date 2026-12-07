@@ -13,7 +13,8 @@
 ;   record 3 (128 bytes): header per slot = advance << 4 | first ink row (0 = no ink); 0 = zero width / unused
 ;   record 4: ink rows of every inked slot in slot order, MSB = left pixel; bit 0 set = last row of the glyph
 ;             (ink is at most 7 px wide, so bit 0 is free).
-; No drop shadow: the shadow plane is cleared (dialogue windows have it off, $83 bit 6 = 0).
+; No drop shadow ($83 bit 6; dialogue windows have it off). $3664-$3683 is left alone: $8B13/$8B6D write it as
+; plane 3 of every tile, and windows keep it filled (FF = palette 8-15), so clearing it blacks out the text.
 
 .MEMORYMAP
 DEFAULTSLOT 0
@@ -78,11 +79,11 @@ index:  sta v_idx               ; A = slot
         beq found
         lda ($FA),y
         and #$0F
-        beq ++
-+       jsr getrow
+        beq next
+skip:   jsr getrow              ; until the row with bit 0 (last row of the slot)
         lsr a
-        bcc +
-++      iny
+        bcc skip
+next:   iny
         bra -
 found:  cla                     ; pixels already used in column $85-1
         bbr4 $84,+
@@ -92,7 +93,7 @@ found:  cla                     ; pixels already used in column $85-1
         bne +
         lda v_cur               ; still where the last English glyph left it
 +       sta v_cur
-        ldx #$3F                ; clear glyph and shadow buffers
+        ldx #$1F                ; clear the glyph buffer only: $3664 is plane 3 of every tile (window fill)
 -       stz BUF,x
         dex
         bpl -
@@ -169,6 +170,8 @@ draw:   ldx v_cur
         lda LASTLO
         ora #$10
         sta $F8
+        lda LASTHI
+        sta $F9
         ldx #$10
         jsr OTILE
         jsr total
@@ -189,6 +192,8 @@ newcol: phx
         lda LASTLO
         ora #$10
         sta $F8
+        lda LASTHI              ; BAT ($8A25) shifts $F9 in place
+        sta $F9
         pla
         ora #$10
         tax
