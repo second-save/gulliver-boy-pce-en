@@ -54,6 +54,10 @@ def find(data):
                 jp = data[p:z].decode("cp932")
             except UnicodeDecodeError:
                 continue
+            ctx = _ctx_key(data, p, z, jp)
+            if ctx:  # a hand entry for this exact context ("0|は| " in pce_names.json)
+                best, hit = (p, z - p, ctx), True
+                break
             if english(jp) is not None:
                 # 1-2 characters are 2-4 bytes that code can hold too (攻撃 = 8d 55 8c 82 = STA/CLX): only a
                 # string closed by 00 and opened by 00 or an ASCII byte
@@ -67,6 +71,18 @@ def find(data):
         if hit:
             taken = z  # a later run must not reuse these bytes
     return out
+
+
+def _ctx_key(data, p, z, jp):
+    """Short pieces between control codes ("{a0}は どの{a1}を使う？") fail the 00-bounded rule; pce_names.json can
+    name them with 1-2 ASCII bytes of context on each side: "0|は| ". -> that key if present, else None."""
+    for kb in (2, 1):
+        for ka in (2, 1):
+            if p >= kb and all(b < 0x80 for b in data[p - kb:p] + data[z:z + ka]):
+                key = f"{data[p - kb:p].decode('latin1')}|{jp}|{data[z:z + ka].decode('latin1')}"
+                if key in own():
+                    return key
+    return None
 
 
 def own():

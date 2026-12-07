@@ -16,6 +16,8 @@ Read `docs/status.md` first, then `docs/decisions.md` before asking the user any
   `GB_STATE=x.mss GB_FRAMES=n GB_OUT=dir Mesen --testRunner CUE tools/lua/ramdump.lua`; `tools/rammap.py DIR`.
   run_emu.sh deletes only this game's .sav in the shared Saves/.
 - Disassembly: `python3 tools/dis6280.py DUMP.bin ADDR ADDR [COUNT]`.
+- Warp (debug tool): `tools/warp.sh CUE OUTDIR MAP ENTRY [FRAMES] [KEYS]` (cold boot + map change; maps and the
+  test-battle recipe in its header and docs/re/README.md "Map changes").
 
 ## Paths
 - Original disc (never modified): `Kso-Kagaku-Sekai-Gulliver-Boy_TurboGrafx-CD_JA_Rev-3/` (hashes in rom.sha1).

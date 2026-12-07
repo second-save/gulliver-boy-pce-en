@@ -1,6 +1,10 @@
 {
  "_note": "PCE fixed strings: names whose Saturn English is longer than the PCE slot (shortened here, see docs/decisions.md) and PCE-only strings (developer room scene/music lists, battle phrases). Takes priority over the Saturn match. Slot size = Japanese bytes.",
  "枚": "G",
+ "ＡＢＣＤＥ": " A B C D E",
+ "0|は| ": ":",
+ " |どの|a1": "Use ",
+ "を使う？": "?",
  "出来たのよ": "Developed!",
  "どの道具を使う？": "Which item?",
  "どの魔法を使う？": "Which spell?",

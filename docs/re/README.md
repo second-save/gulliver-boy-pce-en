@@ -75,6 +75,23 @@ of the header pattern). 312 header-pattern hits.
 - Fill state: v_cur (pixels used in column `$85`-1), valid while `$84` bit 4 is set and `$85` = v_col;
   otherwise 4 (after a kanji) or 0. No drop shadow (shadow plane cleared).
 
+## Map changes, warps, debug world (session 6, `tools/warp.sh`, options in `tools/boot.lua`)
+- Far call `JSR $3A19 .db 83 LIB FN`: library LIB (bank from $2B82,X, table $2BC2/$2C02), function FN.
+- Map change = lib $24 fn 0: `LDA #$33 STA $F8`, X/Y = map id (16-bit resource id = a module header entry), A =
+  entry point ($10, $12, $21...). 1,634 such calls (scan: far calls with LIB 24). Title New Game = lib $24 fn $0C
+  (map 0x245 = classroom, called at cold-boot frame ~2740; it also starts the game, so redirecting it skips setup).
+- Resource request: $4FC9/$4FEE (bank $69) with $97/$98 = id; the directory at bank ($04) $B800 + id*2 gives module
+  index + record. Module loader $9241 (bank $6A) A = module index, $3882,X = module in slot X.
+- Map main loop: $428D-$429B (bank $69): JSR $4505 (vsync), $2B80 != 0 leaves, JSR $47E2 (tasks). TM2_GOTO /
+  TM2_CALL inject a far call there through a stub at $3FE0 (unused RAM).
+- Debug maps: 0x20 entry $10 = "田辺氏ワールド" (module 0x402, DEVMAP0: NPCs warp to every area with story states);
+  0x36 = battle test (module 0x4C2). Its event table (code + 4: type $41 = talk handler) gives the old man $8124
+  (back to DEVLOP0) and an NPC $8156 = battle menu: lib $35 fn 1, A = 0/1/2 (it crashes when injected from the main
+  loop: it needs the NPC's task). Rerouting the old man's handler with TM2_JMP starts a test battle.
+- Battle test mode shows debug menus (終わる/戦う, 勝ち/負け/逃げる) in every battle module: debug only, left Japanese.
+- Battle modules are copied to Arcade Card RAM early: a savestate of an older build keeps the old battle text, so
+  warp from a cold boot (`tools/warp.sh` does).
+
 ## Emulator facts
 - Title ~frame 1500; New Game at 3000 (`i`); intro movies (HuVideo) to ~17000; classroom (Magic School) at ~17580,
   player in the red-haired seat; no dialogue triggers next to the teacher (unknown trigger yet).

@@ -140,6 +140,79 @@ if nfrom then
   end, emu.callbackType.exec, 0x388C, 0x388C)
 end
 
+--   TM2_RES="245=20,246=21"  warp: when the game opens resource id 0x245 (zp $97/$98, swapped at $4FF7 in the lookup
+--   $4FEE of resident bank $69; ids < $200 and >= $200 take different paths after it), open 0x20 instead (ids = module header entries; 0x402 = debug world DEVMAP0: 20,21,22,3F)
+local remap = {}
+for a, b in (os.getenv("TM2_RES") or ""):gmatch("(%x+)=(%x+)") do remap[tonumber(a, 16)] = tonumber(b, 16) end
+if next(remap) then
+  local function swap()
+    local m = emu.memType.pceMemory
+    local to = remap[emu.read(0x2097, m) + 256 * emu.read(0x2098, m)]
+    if to then emu.write(0x2097, to & 255, m); emu.write(0x2098, to >> 8, m) end
+  end
+  emu.addMemoryCallback(swap, emu.callbackType.exec, 0x4FF7, 0x4FF7)
+end
+
+--   TM2_MAP="245:20:FE"  warp: the first far call ($3A19) made with X/Y = map id 0x245 (title New Game -> classroom:
+--   CLA, LDX, LDY, JSR $3A19 .db 83 24 0C) gets X/Y = 0x20 and A (entry point) = $FE instead (0x20 = debug world)
+local mfrom, mto, ment = (os.getenv("TM2_MAP") or ""):match("(%x+):(%x+):(%x+)")
+if mfrom then
+  mfrom, mto, ment = tonumber(mfrom, 16), tonumber(mto, 16), tonumber(ment, 16)
+  local ref
+  ref = emu.addMemoryCallback(function()
+    local s = emu.getState()
+    if s["cpu.x"] + 256 * s["cpu.y"] == mfrom then
+      local f = io.open(OUT .. "/map.txt", "w")
+      f:write(string.format("f%d warp: A was %02X\n", n, s["cpu.a"])); f:close()
+      emu.setState({ ["cpu.x"] = mto & 255, ["cpu.y"] = mto >> 8, ["cpu.a"] = ment })
+      emu.removeMemoryCallback(ref, emu.callbackType.exec, 0x3A19, 0x3A19)
+    end
+  end, emu.callbackType.exec, 0x3A19, 0x3A19)
+end
+
+--   TM2_GOTO="300:20:10"  warp in play: from that frame on, the next pass of the map main loop ($4290, bank $69)
+--   runs a stub at $3FE0 (unused RAM, reads $FF) doing the game's own map change: LDA #$33 STA $F8, X/Y = map id,
+--   A = entry, JSR $3A19 .db 83 24 00 (lib $24 fn 0, as in 0x282's debug menu: map 0x20 entry 0x10 = debug world)
+--   TM2_CALL="300:2D:00:A:X:Y:F8"  same stub, any far call: lib, fn, then A X Y $F8 (hex)
+local gfr, gmap, gent = (os.getenv("TM2_GOTO") or ""):match("(%d+):(%x+):(%x+)")
+local call = { 0x24, 0x00, 0, 0, 0, 0x33 }
+if gfr then
+  gfr, gmap, gent = tonumber(gfr), tonumber(gmap, 16), tonumber(gent, 16)
+  call = { 0x24, 0x00, gent, gmap & 255, gmap >> 8, 0x33 }
+end
+local cfr, cargs = (os.getenv("TM2_CALL") or ""):match("(%d+):([%x:]+)")
+if cfr then
+  gfr, call = tonumber(cfr), {}
+  for h in cargs:gmatch("%x+") do call[#call + 1] = tonumber(h, 16) end
+end
+if gfr then
+  local stub = { 0xA9, call[6], 0x85, 0xF8, 0xA2, call[4], 0xA0, call[5], 0xA9, call[3], 0x20, 0x19, 0x3A, 0x83, call[1],
+    call[2], 0x4C, 0x90, 0x42 }
+  local ref
+  ref = emu.addMemoryCallback(function()
+    if n < gfr then return end
+    emu.removeMemoryCallback(ref, emu.callbackType.exec, 0x4290, 0x4290)
+    for i, b in ipairs(stub) do emu.write(0x3FE0 + i - 1, b, emu.memType.pceMemory) end
+    emu.setState({ ["cpu.pc"] = 0x3FE0 })
+  end, emu.callbackType.exec, 0x4290, 0x4290)
+end
+
+--   TM2_JMP="8124:8156:a9f0a289"  the first time the CPU reaches $8124 with those bytes there (other banks map the
+--   same address), continue at $8156 instead: reroutes an NPC's talk handler. Battle-test map 0x36: the old man's
+--   $8124 -> $8156 = the battle menu of module 0x4C2
+local jfrom, jto, jsig = (os.getenv("TM2_JMP") or ""):match("(%x+):(%x+):(%x+)")
+if jfrom then
+  jfrom, jto = tonumber(jfrom, 16), tonumber(jto, 16)
+  local ref
+  ref = emu.addMemoryCallback(function()
+    for i = 0, #jsig // 2 - 1 do
+      if emu.read(jfrom + i, emu.memType.pceMemory) ~= tonumber(jsig:sub(2 * i + 1, 2 * i + 2), 16) then return end
+    end
+    emu.removeMemoryCallback(ref, emu.callbackType.exec, jfrom, jfrom)
+    emu.setState({ ["cpu.pc"] = jto })
+  end, emu.callbackType.exec, jfrom, jfrom)
+end
+
 --   TM2_VRAMLIVE="13000-17000"  every 10 frames in that range, note which VRAM words are non-zero and how many sprites
 --   (SATB at the VDC's satb source) are on screen; at the end write OUT/vramlive.bin (1 byte a word: 1 = ever used)
 --   and OUT/sprites.txt (frame, sprites in use, top y of the lowest one)

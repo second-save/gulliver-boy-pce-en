@@ -1,7 +1,8 @@
-# Status (2026-12-08, session 5 end)
+# Status (2026-12-08, session 6 end)
 
 - **Phase:** 7-8. `python3 -X utf8 tools/build.py` -> build/en (all text English except graphics and debug
-  menus); in-game QA only up to the classroom and camp menu. Next: warp tool, graphics text (see Next).
+  menus); warp tool works (tools/warp.sh); in-game QA: classroom, camp menu, a test battle. Next: shop/inn/save QA
+  by warp, graphics text (see Next).
 - **Existing translations:** none for the PC Engine CD version (2026-12-07 search).
 
 ## Done
@@ -83,9 +84,18 @@
   any battle, shop, inn, save screen, dev room, ending: no route past the classroom (scripted walking found the
   seat but the scene does not advance; the teacher is the robot on the right).
 
+## Session 6 (2026-12-08)
+- Warp tool: `tools/warp.sh CUE OUT MAP ENTRY [FRAMES] [KEYS]` cold boots and does the game's own map change
+  (docs/re/README.md "Map changes"). Reached from a cold boot of build/en: debug world (map 0x20), battle test
+  (0x36) and a test battle (TM2_JMP reroutes an NPC talk handler). Any map id + entry from the lib $24 calls works.
+- Battle QA (test battle vs Tektites): messages English and fit one line; fixed the enemy letter suffix (full-width
+  ＡＢＣＤＥ table -> " A B C D E": "Tektite B"). Field prompt "{a0}は どの{a1}を使う？" -> "{a0}: Use {a1}?"
+  via context keys in text/pce_names.json ("0|は| ": short pieces between control codes, tools/names.py _ctx_key).
+
 ## Next
-0. Debug/warp tool (skill phase 2): find the module-change request in RAM (or the debug village entry) to reach
-   a town, a battle and the save screen from a cold boot; then QA those screens (battle box is one line).
+0. More QA by warp: a town with a shop and an inn, the save screen (camp menu or save point), a story battle with
+   a boss line; pick map ids/entries from the lib $24 call scan (calls with X/Y/A immediates), walk to NPCs with
+   tools/step.sh or reroute their talk handlers (TM2_JMP, handlers from the module's event table).
 0b. Graphics text: camp menu tabs (道具 ? ? 状態 ? 設定), window colour names, title, battle command icons.
    Saturn's tools/gfx_labels.py approach; PCE tiles in VRAM (dump with Mesen).
 
