@@ -28,6 +28,20 @@ def english(e):
     return pages
 
 
+def squeeze_steps(orig, s, new):
+    """-> (label, squeeze set) tries for a module, smallest change first."""
+    yield "", ()
+    listed = gbdisc.lz_listed(orig, s) - set(new)
+    yield "listed", listed
+    likely = [k for k in gbdisc.lz_likely(orig, s) if k not in new]
+    n = 1
+    while likely:
+        yield f"listed+{min(n, len(likely))} unlisted", listed | set(likely[:n])
+        if n >= len(likely):
+            break
+        n *= 2
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", help="comma-separated module sectors")
@@ -42,7 +56,7 @@ def main():
         by_mod.setdefault(s, []).append((k, msgs))
     only = {int(x, 0) for x in a.only.split(",")} if a.only else None
     hit = tot = 0
-    fails = []
+    fails, squeezed = [], []
     for s, banks in sorted(by_mod.items()):
         if only and s not in only:
             continue
@@ -62,11 +76,20 @@ def main():
                 out.append(m)
             new[k] = survey.bank_bytes(out)
         cnt = iso[gbdisc.COUNTS + (s - 2) // 64] if s < 0x4002 else 0
-        try:
-            gbdisc.rewrite_module(iso, s, new, max_count=-(-cnt // 4) * 4)
-        except AssertionError as err:
-            fails.append(str(err))
-    print(f"{hit}/{tot} messages in English, {len(fails)} modules left Japanese:")
+        # too big: recompress the module's other LZ records (our compressor is ~2% tighter), the header-listed
+        # ones first, then unlisted ones that decode cleanly, fewest first
+        for n in squeeze_steps(orig, s, new):  # (), listed, listed + 1, 2, 4... likely ones
+            try:
+                gbdisc.rewrite_module(iso, s, new, max_count=-(-cnt // 4) * 4, squeeze=n[1])
+                if n[0]:
+                    squeezed.append(f"{s:#x}:{n[0]}")
+                break
+            except AssertionError as err:
+                last = str(err)
+        else:
+            fails.append(last)
+    print(f"{hit}/{tot} messages in English; other records recompressed in:", ", ".join(squeezed))
+    print(f"{len(fails)} modules left Japanese:")
     for f in fails:
         print("  " + f)
     cue, n = disc.build(bytes(iso), Path(a.out), orig)

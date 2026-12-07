@@ -91,11 +91,37 @@ def chain_end(d, sector):
     return e - sector * 2048 if d[e:e + 2] == b"\0\0" else None
 
 
-def rewrite_module(iso, sector, new, grow=None, max_count=None):
+def lz_listed(d, sector):
+    """-> resource indexes the module header lists with mode 1/2: the records known to be LZ (a first byte of
+    1 or 2 alone doesn't prove it, see docs/re/README.md)."""
+    res = resources(d, sector, sector * 2048 + MODULE)
+    return {e[2] - 1 for e in header(d, sector) if 0 < e[2] <= len(res) and res[e[2] - 1][1] in (1, 2)}
+
+
+def lz_likely(d, sector):
+    """-> unlisted mode 1/2 resource indexes whose stream decodes to its exact end, best recompression saving
+    first. shortcut: decoding cleanly is evidence, not proof, that the game reads them as LZ; used only to make
+    a module fit (build.py), and each one is listed in the build output."""
+    res = resources(d, sector, sector * 2048 + MODULE)
+    out = []
+    for k, (off, mode, cs) in enumerate(res):
+        if mode not in (1, 2) or k in lz_listed(d, sector):
+            continue
+        try:
+            data, over = lz.decompress(d, off + 3, off + 2 + cs, rings=mode)
+        except Exception:  # noqa: BLE001 - not a valid stream
+            continue
+        if not over and (save := cs - 1 - len(lz.compress(data, mode))) > 0:
+            out.append((save, k))
+    return [k for _, k in sorted(out, reverse=True)]
+
+
+def rewrite_module(iso, sector, new, grow=None, max_count=None, squeeze=()):
     """Rebuild the chain of module `sector` in `iso` (bytearray) with {resource index: decoded data} replaced.
     Later resources shift. The chain must fit the module's loaded sector count (table at COUNTS); with
     `max_count` the count may be raised up to that value (how much RAM follows each module's destination bank
     is not known yet, so callers choose). `grow` = {index: extra bytes} pads a stream on purpose (tests).
+    `squeeze` = indexes of unchanged LZ records to recompress when that is smaller (lz_listed gives safe ones).
     Returns the bytes left in the loaded sectors."""
     o = sector * 2048
     end = chain_end(iso, sector)
@@ -107,6 +133,8 @@ def rewrite_module(iso, sector, new, grow=None, max_count=None):
             raw = lz.compress(new[k], mode)
             if grow and k in grow:
                 raw = lz.compress(new[k], mode, target=len(raw) + grow[k])
+            out += (len(raw) + 1).to_bytes(2, "little") + bytes([mode]) + raw
+        elif k in squeeze and len(raw := lz.compress(decode(iso, off, mode, cs), mode)) < cs - 1:
             out += (len(raw) + 1).to_bytes(2, "little") + bytes([mode]) + raw
         else:
             out += iso[off:off + 2 + cs]
