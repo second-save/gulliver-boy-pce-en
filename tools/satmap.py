@@ -55,8 +55,9 @@ ONLY = Path(__file__).resolve().parents[1] / "text/pce_only.json"
 
 
 def pce_only(d, banks=None):
-    """text/pce_only.json {"0xSECTOR/resource/message": English, or {"en", "id"}} (PCE-only messages, first place
-    each appears) -> {key: entry} shaped like saturn(): jp = the PCE message in Saturn tag form."""
+    """text/pce_only.json {"0xSECTOR/resource/message": English, or {"en", "id", "override"}} (PCE-only messages,
+    first place each appears) -> {key: entry} shaped like saturn(): jp = the PCE message in Saturn tag form.
+    "override": true replaces the Saturn English too (lines shortened so a module fits)."""
     import textfmt
     want = json.loads(ONLY.read_text()) if ONLY.exists() else {}
     out = {}
@@ -66,7 +67,8 @@ def pce_only(d, banks=None):
             if w:
                 e = w if isinstance(w, dict) else {"en": w}
                 jp = textfmt.msg_to_text(m).replace("{n}", "\n")
-                out[key(jp)] = {"jp": jp, "en": e["en"], "id": e.get("id", f"{s:#x}/{k}/{i}")}
+                out[key(jp)] = {"jp": jp, "en": e["en"], "id": e.get("id", f"{s:#x}/{k}/{i}"),
+                                "override": e.get("override", False)}
     return out
 
 

@@ -45,7 +45,11 @@ def find(data):
         while p0 >= 2 and _lead(data[p0 - 2]) and 0x40 <= data[p0 - 1] <= 0xFC and data[p0 - 1] != 0x7F:
             p0 -= 2
         best, hit = None, False
-        for p in range(max(p0, taken), z - 1, 2):
+        for p in range(max(p0, taken), z - 1):
+            # every byte, not every pair: the backward pairing can go odd (る = 82 e9, then control 'n' = 6e:
+            # "e9 6e" looks like a pair) and then no aligned start is right
+            if not _lead(data[p]) or (z - p) % 2:
+                continue
             try:
                 jp = data[p:z].decode("cp932")
             except UnicodeDecodeError:
@@ -96,15 +100,15 @@ def strings(d):
     return out
 
 
-_sat = _own = None
+_sat = _own = _seg = None
 
 
 def english(jp):
     """Japanese name -> English (text/pce_names.json first: shortened or PCE-only, else the Saturn string with the
     same Japanese), or None."""
-    global _sat, _own
+    global _sat, _seg
     if _sat is None:
-        _sat = {}
+        _sat, _seg = {}, {}
         for f in sorted(satmap.SAT.glob("*.json")):
             try:
                 data = json.loads(f.read_text())
@@ -113,13 +117,15 @@ def english(jp):
             for e in data if isinstance(data, list) else []:
                 if isinstance(e, dict) and e.get("jp") and e.get("en"):
                     _sat.setdefault(fixedscan.norm(e["jp"]), (satmap.TAG.sub("", e["jp"]), e["en"]))
+                    for kj, ke in segments(e["jp"], e["en"]):
+                        _seg.setdefault(kj, ke)
     if not fixedscan.norm(jp):
         return None  # spaces only: leave them
     e = own().get(jp) or own().get(fixedscan.norm(jp))
     if e:
         return e
     if fixedscan.norm(jp) not in _sat:
-        return None
+        return _seg.get(satmap.key(jp))
     sjp, e = _sat[fixedscan.norm(jp)]
     e = satmap.TAG.sub("", e)
     # keep the Saturn spacing (battle templates join onto a name), except a leading space that belonged to a
@@ -127,6 +133,46 @@ def english(jp):
     if sjp[:1] in (" ", "　") and jp[:1] not in (" ", "　"):
         e = e.lstrip()
     return e
+
+
+SEP_JP = re.compile(r"(?:\{[^}]*\}|[\x00-\x7f])+")
+SEP_EN = re.compile(r"(?:\{(?!\$)[^}]*\}|\n)+")
+
+
+def segments(sjp, sen):
+    """Saturn entry -> [(key, English)] for the pieces the PCE stores as separate strings (split at control codes
+    and ASCII: "{k1}{z08}{r}ミスティの写真{w40}{n}{z06}焼き増し…" -> 2 pieces), when the English splits into as many
+    pieces at its own codes/newlines. A single piece ("キラースコーピオ!" / "Killer Scorpio{$21}") loses the ASCII
+    punctuation the PCE keeps outside the string."""
+    sen = sen.replace("{$21}", "!").replace("{$3f}", "?")
+    js = [s for s in SEP_JP.split(sjp) if satmap.key(s)]
+    es = [s.strip() for s in SEP_EN.split(sen) if s.strip()]
+    if _skel(sjp, True) != _skel(sen, False):  # same codes between the same number of pieces, in the same order
+        return []
+    if len(js) == 1 and len(es) == 1:
+        tail = re.search(r"[!?.]+$", satmap.TAG.sub("", sjp).rstrip())
+        if tail and es[0].endswith(tail.group()):
+            es[0] = es[0][:-len(tail.group())]
+    if len(js) != len(es) or "{" in "".join(es):
+        return []
+    return [(satmap.key(j), e) for j, e in zip(js, es) if len(satmap.key(j)) >= 2]
+
+
+def _skel(s, jp):
+    """Codes and text pieces in order ("T" per piece; timing codes dropped). Japanese pieces also end at ASCII,
+    so "{a0}は どの道具を使う？" (T T) never pairs with "Which item for {a0}?"."""
+    out = []
+    for t in re.findall(r"\{[^}]*\}|\n|[^{\n]+", s):
+        if t.startswith("{"):
+            if t[1] not in "zw":
+                out.append(t)
+        elif t == "\n":
+            out.append(t)
+        elif jp:
+            out += ["T"] * len([p for p in re.split(r"[\x00-\x7f]+", t) if satmap.key(p)])
+        elif t.strip():
+            out.append("T")
+    return out
 
 
 def encode(en, size):

@@ -30,17 +30,11 @@ def english(e):
 
 
 def squeeze_steps(orig, s, new):
-    """-> (label, squeeze set) tries for a module, smallest change first."""
+    """-> (label, squeeze set) tries for a module, smallest change first. Only header-listed records are
+    recompressed: unlisted mode 1/2 records may be read raw (06/00 path), so modules that would need them get
+    shorter English instead (text/pce_only.json "override")."""
     yield "", ()
-    listed = gbdisc.lz_listed(orig, s) - set(new)
-    yield "listed", listed
-    likely = [k for k in gbdisc.lz_likely(orig, s) if k not in new]
-    n = 1
-    while likely:
-        yield f"listed+{min(n, len(likely))} unlisted", listed | set(likely[:n])
-        if n >= len(likely):
-            break
-        n *= 2
+    yield "listed", gbdisc.lz_listed(orig, s) - set(new)
 
 
 def main():
@@ -57,7 +51,8 @@ def main():
     for s, k, b, msgs in banks:
         by_mod.setdefault(s, []).append((k, msgs))
     for kk, e in satmap.pce_only(orig, banks).items():  # PCE-only messages (text/pce_only.json)
-        sat.setdefault(kk, e)
+        if e["override"] or kk not in sat:
+            sat[kk] = e
     only = {int(x, 0) for x in a.only.split(",")} if a.only else None
     # fixed names (tools/names.py): raw records patched in place now, LZ ones join their module's rewrite
     name_new, nskip = {}, set()
