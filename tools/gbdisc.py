@@ -63,6 +63,19 @@ def decode(d, off, mode, cs):
     return out
 
 
+def replace(iso, off, mode, cs, data):
+    """Write `data` as the resource at disc offset `off` (bytearray iso), in place, with a stream of exactly the
+    old length (padding after the stream crashed the game: it reads the chain without seeking).
+    Returns the bytes the plain compressor would have saved.
+    shortcut: no growth; moving the rest of the chain needs the module layout (see docs/status.md)."""
+    spare = cs - 1 - len(lz.compress(data, mode))
+    raw = lz.compress(data, mode, target=cs - 1)
+    iso[off + 3:off + 2 + cs] = raw
+    back, over = lz.decompress(iso, off + 3, off + 2 + cs, mode, size=len(data))
+    assert back == bytes(data) and over == 0, over
+    return spare
+
+
 if __name__ == "__main__":
     a = sys.argv[1:]
     if a[0] == "ls":

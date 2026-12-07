@@ -62,10 +62,136 @@ class Decoder:
         return b
 
 
-def decompress(data, pos, end, rings=1):
-    """Decode raw bytes data[pos:end] -> (output, bytes of `end` overrun: 0 when the stream ends exactly)."""
+def decompress(data, pos, end, rings=1, size=None):
+    """Decode raw bytes data[pos:end] -> (output, bytes of `end` overrun: 0 when the stream ends exactly).
+    With `size`, decode exactly that many bytes. Original streams often end with a copy still pending (the game
+    reads as many bytes as its data says), so without `size` the pending copies are flushed."""
     z = Decoder(data, pos, rings)
     out = bytearray()
-    while z.p < end or any(z.copy):
+    if size is not None:
+        while len(out) < size:
+            out.append(z.byte())
+        return bytes(out), z.p - end
+    while z.p < end or z.copy[z.k]:
         out.append(z.byte())
     return bytes(out), z.p - end
+
+
+def _tokens(data):
+    """Greedy LZ parse of one ring's byte sequence -> [(None, byte) | (ring_offset, length)].
+    The ring starts zeroed with write position 0, so out[i] sits in slot i & 0xFF and 'positions' before 0 read
+    as zero bytes; a copy may overlap the bytes it writes (distance 1..256)."""
+    n = len(data)
+    at = lambda j: data[j] if j >= 0 else 0  # noqa: E731
+    heads = {}
+    toks = []
+    i = 0
+    while i < n:
+        best_l, best_j = 1, 0
+        lim = min(17, n - i)
+        if lim >= 2:
+            cands = heads.get(data[i:i + 2], [])
+            # no references into never-written ring slots: the game's ring is not cleared between resources
+            cand_set = [j for j in reversed(cands) if i - j <= 256]
+            for j in cand_set:
+                l = 0
+                while l < lim and data[i + l] == at(j + l):
+                    l += 1
+                if l > best_l:
+                    best_l, best_j = l, j
+                    if l == lim:
+                        break
+        if best_l >= 2:
+            toks.append(((best_j) & 0xFF, best_l))
+            step = best_l
+        else:
+            toks.append((None, data[i]))
+            step = 1
+        for k in range(i, i + step):
+            if k + 1 < n:
+                lst = heads.setdefault(data[k:k + 2], [])
+                lst.append(k)
+                if len(lst) > 64:
+                    del lst[0]
+        i += step
+    return toks
+
+
+def compress(data, rings=1, target=None):
+    """-> raw stream that `Decoder(stream, 0, rings)` turns back into `data` (exactly len(data) bytes).
+    With `target`, the stream is exactly that long (matches are split into literals until it is); the game reads
+    the resource chain without seeking, so a resource rewritten in place must keep its stream length."""
+    data = bytes(data)
+    subs = [_tokens(data[k::rings]) for k in range(rings)]
+    raw = _encode(data, subs, rings)
+    if target is None or len(raw) == target:
+        return raw
+    assert len(raw) < target, f"stream {len(raw)} > target {target}"
+    # Lengthen: split the last remaining reference of length >= 2 into (ref of len-1, literal) or 2 literals.
+    while True:
+        for k in range(rings):
+            for t in range(len(subs[k]) - 1, -1, -1):
+                off, ln = subs[k][t]
+                if off is None:
+                    continue
+                # position of this token's bytes in the sub-stream
+                pos = sum(1 if o is None else l for o, l in subs[k][:t])
+                sub = data[k::rings]
+                repl = [(None, sub[pos + i]) for i in range(ln)]
+                old = subs[k][t]
+                subs[k][t:t + 1] = repl
+                raw2 = _encode(data, subs, rings)
+                if len(raw2) <= target:
+                    raw = raw2
+                    if len(raw) == target:
+                        return raw
+                    break
+                # too long: try a shorter split (ref of ln-1 + 1 literal)
+                subs[k][t:t + ln] = [old]
+                if ln > 2:
+                    subs[k][t:t + 1] = [(off, ln - 1), (None, sub[pos + ln - 1])]
+                    raw2 = _encode(data, subs, rings)
+                    if len(raw2) <= target:
+                        raw = raw2
+                        if len(raw) == target:
+                            return raw
+                        break
+                    subs[k][t:t + 2] = [old]
+            else:
+                continue
+            break
+        else:
+            raise ValueError(f"cannot reach target {target} (at {len(raw)})")
+
+
+def _encode(data, subs, rings):
+    idx = [0] * rings
+    pend = [0] * rings
+    out = bytearray()
+    flag_at, nbits = None, 8
+    nib_at = None
+    for t in range(len(data)):
+        k = t % rings
+        if pend[k]:
+            pend[k] -= 1
+            continue
+        tok = subs[k][idx[k]]
+        idx[k] += 1
+        if nbits == 8:
+            flag_at, nbits = len(out), 0
+            out.append(0)
+        if tok[0] is None:
+            out[flag_at] |= 0x80 >> nbits
+            out.append(tok[1])
+        else:
+            off, ln = tok
+            out.append(off)
+            if nib_at is None:
+                nib_at = len(out)
+                out.append((ln - 2) << 4)
+            else:
+                out[nib_at] |= ln - 2
+                nib_at = None
+            pend[k] = ln - 1
+        nbits += 1
+    return bytes(out)

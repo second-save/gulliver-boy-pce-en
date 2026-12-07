@@ -1,23 +1,35 @@
-# Status (2026-12-07)
+# Status (2026-12-07, session 1 end)
 
-- **Phase:** 1 (recon), main blockers solved. No build yet.
-- **Existing translations:** none for the PC Engine CD version (2026-12-07 search: romhacking.net lists only the
-  SNES game by Stealth/Dynamic Designs and the user's own Saturn patch).
+- **Phase:** 1-3 (recon done for text; identity/repack path proven on one resource). No English build yet.
+- **Existing translations:** none for the PC Engine CD version (2026-12-07 search).
 
 ## Done
-- Repo set up (template, guard hook active, pre-commit runs tests/, shared Mesen linked, rom.sha1 pins the 11 files).
-- Headless boot in Mesen: title, New Game, intro movies, classroom (states in work/emu, see AGENTS.md).
-- Disc format: modules, resources, LZ modes 1 and 2 (docs/re/README.md, tools/lz.py, tools/gbdisc.py, tests/test_lz.py).
-- Text: message banks found (tools/survey.py): 9,821 unique pages, 95% verbatim in the Saturn script, so the
-  Saturn English (~/develop/gulliver-sat/text/*.json) can be reused for most of the game.
+- Repo set up (template, guard hook, pre-commit runs tests/, shared Mesen linked, rom.sha1 pins the 11 files).
+- Disc format, LZ modes 1/2 (decoder + compressor, `tools/lz.py`), modules/resources (`tools/gbdisc.py`),
+  disc writer with EDC/ECC (`tools/disc.py`, self-check passes), tests/test_lz.py + tests/test_compress.py.
+- Saturn reuse: `tools/satmap.py`: 22,679 / 22,942 bank messages (98.9%) match a Saturn entry by their Japanese;
+  186 unique unmatched (some are false banks) -> work/unmatched.txt. English (1 byte/char) compresses ~14 KB
+  smaller than the Japanese over all banks, but some modules grow by ~200 bytes.
+- Repack proven in the emulator (tools/test_banner.py none|same|ascii -> build/banner-*): a resource recompressed
+  in place boots and plays identically, IF (1) the stream is exactly the old length (`lz.compress(target=)`;
+  zero padding after the stream = black screen: the chain is read without seeking) and (2) no reference points into
+  never-written ring slots (the ring is not cleared between resources).
+- The ASCII banner test ("Magic School" in place of 魔法学校, module 0x7C2 res 0 fixed string) boots but the banner
+  is not drawn: that routine likely takes 2-byte Shift-JIS only.
+
+## Module layout facts (docs/re/README.md)
+- Each 64-sector slot = a 64 KiB module (first 32 sectors, loaded whole into card RAM $20000-$2FFFF = banks
+  $78-$7F; RAM $2F800+ is reused after loading) + 64 KiB of other data (16-bit samples? not in ADPCM RAM).
+- Only 101 modules end their chain with `00 00` inside 64 KiB: modes other than 1/2 are probably not
+  "csize + stream" records, so the walk misreads them. Needed before resources can grow/move.
+- Module loading does not use BIOS CD_READ ($E009 is only called for the boot program at sector $42): the game
+  has its own CD streaming; `$4221` refills the raw reader from somewhere via far call `$4032`.
 
 ## Next
-1. Resource chain end: learn the header entries' meaning (the walk runs past real resources in ~12% of cases).
-2. LZ compressor for modes 1 and 2 + identity rebuild (repack every module, data track byte-identical or at least
-   decoding identically), then the disc writer (2352-byte sectors, EDC/ECC) and size budget per 64-sector slot.
-3. Text outside banks: names/menus in code and data (00-terminated Shift-JIS), and how the bank is addressed
-   (by message index?) so that pages can grow.
-4. Font and renderer: 12x12 System Card kanji (EX_GETFNT?) or own font; VWF plan (as Saturn: proportional, one
-   byte per English character). Find the text window code by tracing a dialogue (need a scene with dialogue:
-   the classroom teacher doesn't talk from class.mss; try the other students / leaving the room).
-5. Map PCE pages to Saturn entries (verbatim pages: copy the English; the ~445 others: translate).
+1. Find the resource-chain parser by mode (the loader around $5060-$5108 dispatches on the mode byte; dump at
+   work/emu/d17499/pceMemory.bin) -> correct record sizes for every mode -> true chain end and free space per module.
+2. Growth: once the chain end is known, shift later resources (free space = 0xF800 - chain end?).
+3. Dialogue renderer + font: find a reachable dialogue (talk to classmates: player must face an NPC; II = menu).
+   Then VWF / 1-byte English encoding like the Saturn (lower-case ASCII = control codes, so map letters elsewhere).
+4. Non-bank text: names/menus/location banners (fixed strings in code resources, e.g. 魔法学校 in 0x7C2 res 0).
+5. Insert Saturn English into the matched banks (satmap.py en_pages) once the encoding exists; translate the rest.
