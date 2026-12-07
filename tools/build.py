@@ -15,6 +15,7 @@ import disc  # noqa: E402
 import en_encode  # noqa: E402
 import fit  # noqa: E402
 import gbdisc  # noqa: E402
+import names  # noqa: E402
 import satmap  # noqa: E402
 import survey  # noqa: E402
 import textfmt  # noqa: E402
@@ -55,12 +56,31 @@ def main():
     for s, k, b, msgs in satmap.pce_messages(orig):
         by_mod.setdefault(s, []).append((k, msgs))
     only = {int(x, 0) for x in a.only.split(",")} if a.only else None
+    # fixed names (tools/names.py): raw records patched in place now, LZ ones join their module's rewrite
+    name_new, nskip = {}, set()
+    for (s, k), (dec, found, data) in names.strings(orig).items():
+        if s != "raw" and only and s not in only:
+            continue
+        out, skipped = names.patch(data, found)
+        nskip |= {jp for _, jp, en, why in skipped if en}  # no English = noise or untranslated (names.tsv)
+        if out == data:
+            continue
+        if dec:
+            name_new.setdefault(s, {})[k] = out
+            by_mod.setdefault(s, [])
+            continue
+        # raw: write back only the string slots (the VWF patch already changed other bytes of banks $6B/$70)
+        base = k if s == "raw" else gbdisc.resources(orig, s, s * 2048 + gbdisc.MODULE)[k][0] + 2
+        for o, n, _ in found:
+            iso[base + o:base + o + n] = out[o:o + n]
+    if nskip:
+        print("names not replaced (too long):", sorted(nskip))
     hit = tot = 0
     fails, squeezed = [], []
     for s, banks in sorted(by_mod.items()):
         if only and s not in only:
             continue
-        new = {}
+        new = dict(name_new.get(s, {}))
         for k, msgs in banks:
             out = []
             for m in msgs:

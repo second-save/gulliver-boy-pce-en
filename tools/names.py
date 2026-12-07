@@ -1,0 +1,173 @@
+"""names.py: fixed Japanese strings outside the message banks (item/enemy/spell names, menu words).
+
+A string = the bytes between two 00s, all full-width Shift-JIS (2+ characters, full-width spaces allowed), in a
+resource that holds 3 or more of them (fewer = graphics noise). Each one is replaced IN ITS OWN SLOT: English
+(tools/en_encode.py) then PAD bytes (zero-width glyph) up to the original length, the 00 kept, so neither a pointer
+to the string nor a lookup that counts 00s moves.
+
+usage: names.py            -> work/names.tsv: module, resource, offset, bytes, Japanese, English (Saturn match
+                              by Japanese, else text/pce_names.json, else empty), fits?
+       (library) strings(d) / english(jp) / patch(data, rows) used by tools/build.py"""
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import en_encode  # noqa: E402
+import fixedscan  # noqa: E402
+import gbdisc  # noqa: E402
+import lz  # noqa: E402
+import satmap  # noqa: E402
+
+OWN = ROOT / "text/pce_names.json"  # {Japanese: English} for names with no Saturn match
+# resident banks loaded raw at boot (card RAM bank -> disc): $69-$6C, $70-$72, $6E/$6F; character names are in $6A
+RESIDENT = ((0x21000, 0x29000), (0x3001000, 0x3007000), (0x3019000, 0x301D000))
+
+
+END = re.compile(rb"(?:[\x81-\x9f\xe0-\xea][\x40-\x7e\x80-\xfc])(?=[\x00-\x7f])")
+
+
+def _lead(c):
+    return 0x81 <= c <= 0x9F or 0xE0 <= c <= 0xEA
+
+
+def find(data):
+    """-> [(offset, bytes, Japanese)]: Shift-JIS runs that end at a 00 or a control code (ASCII byte). Byte
+    pairing is ambiguous (a pointer byte, a control letter after a lead-like byte, or a trail byte that looks like
+    ASCII), so the run is read backwards from its end and the start is chosen by the translation: the longest
+    aligned suffix that has English; with none, the longest one (listed, never patched)."""
+    out, taken = [], -1
+    for m in END.finditer(data):
+        z = m.end()
+        p0 = z
+        while p0 >= 2 and _lead(data[p0 - 2]) and 0x40 <= data[p0 - 1] <= 0xFC and data[p0 - 1] != 0x7F:
+            p0 -= 2
+        best, hit = None, False
+        for p in range(max(p0, taken), z - 1, 2):
+            try:
+                jp = data[p:z].decode("cp932")
+            except UnicodeDecodeError:
+                continue
+            if english(jp) is not None:
+                # 1-2 characters are 2-4 bytes that code can hold too (攻撃 = 8d 55 8c 82 = STA/CLX): only a
+                # string closed by 00 and opened by 00 or an ASCII byte
+                if len(fixedscan.norm(jp)) > 2 or (z < len(data) and data[z] == 0 and (p == 0 or data[p - 1] < 0x80)):
+                    best, hit = (p, z - p, jp), True
+                break
+            if best is None and (len(fixedscan.norm(jp)) >= 2):
+                best = (p, z - p, jp)  # listed only
+        if best:
+            out.append(best)
+        if hit:
+            taken = z  # a later run must not reuse these bytes
+    return out
+
+
+def own():
+    global _own
+    if _own is None:
+        _own = json.loads(OWN.read_text()) if OWN.exists() else {}
+    return _own
+
+
+def strings(d):
+    """-> {(module, resource) or ("raw", disc offset): (decoded?, [(offset, bytes, Japanese)], data)}. Strings without
+    a translation are never patched, so graphics bytes that look like text stay as they are."""
+    banks = {(s, k) for s, k, _, _ in satmap.pce_messages(d)}
+    out = {("raw", a): (False, find(d[a:b]), d[a:b]) for a, b in RESIDENT}
+    for s in gbdisc.modules(d):
+        lzk = gbdisc.lz_listed(d, s)
+        for k, (off, mode, cs) in enumerate(gbdisc.resources(d, s, s * 2048 + gbdisc.MODULE)):
+            if (s, k) in banks:
+                continue
+            data, dec = d[off + 2:off + 2 + cs], False
+            if mode in (1, 2):
+                try:
+                    o2, over = lz.decompress(d, off + 3, off + 2 + cs, rings=mode)
+                    if not over or k in lzk:
+                        data, dec = o2, True
+                except Exception:  # noqa: BLE001 - raw data that only looks like LZ
+                    pass
+            found = find(data)
+            if found:
+                out[(s, k)] = (dec, found, data)
+    return out
+
+
+_sat = _own = None
+
+
+def english(jp):
+    """Japanese name -> English (text/pce_names.json first: shortened or PCE-only, else the Saturn string with the
+    same Japanese), or None."""
+    global _sat, _own
+    if _sat is None:
+        _sat = {}
+        for f in sorted(satmap.SAT.glob("*.json")):
+            try:
+                data = json.loads(f.read_text())
+            except ValueError:
+                continue
+            for e in data if isinstance(data, list) else []:
+                if isinstance(e, dict) and e.get("jp") and e.get("en"):
+                    _sat.setdefault(fixedscan.norm(e["jp"]), (satmap.TAG.sub("", e["jp"]), e["en"]))
+    if not fixedscan.norm(jp):
+        return None  # spaces only: leave them
+    e = own().get(jp) or own().get(fixedscan.norm(jp))
+    if e:
+        return e
+    if fixedscan.norm(jp) not in _sat:
+        return None
+    sjp, e = _sat[fixedscan.norm(jp)]
+    e = satmap.TAG.sub("", e)
+    # keep the Saturn spacing (battle templates join onto a name), except a leading space that belonged to a
+    # leading space of the Saturn Japanese which this PCE slot does not hold (" バット" vs "バット")
+    if sjp[:1] in (" ", "　") and jp[:1] not in (" ", "　"):
+        e = e.lstrip()
+    return e
+
+
+def encode(en, size):
+    """English -> exactly `size` bytes (PAD-filled), or None if it does not fit. Leading spaces (Saturn centring of
+    credits) are dropped when that makes it fit."""
+    en = en.replace("’", "'")
+    if len(en) > size:
+        en = en.lstrip()
+    if any(c not in en_encode.ENC for c in en):
+        return None
+    b = bytes(en_encode.ENC[c] for c in en)
+    return b + bytes([en_encode.ENC[en_encode.PAD]]) * (size - len(b)) if len(b) <= size else None
+
+
+def patch(data, found):
+    """-> (new data, [(offset, Japanese, English, reason)] not replaced)."""
+    data, skipped = bytearray(data), []
+    for off, n, jp in found:
+        en = english(jp)
+        b = encode(en, n) if en else None
+        if b is None:
+            skipped.append((off, jp, en, "no English" if not en else "too long"))
+            continue
+        data[off:off + n] = b
+    return bytes(data), skipped
+
+
+def main():
+    d = gbdisc.load()
+    rows = []
+    for (s, k), (dec, found, _) in sorted(strings(d).items(), key=lambda x: str(x[0])):
+        for off, n, jp in found:
+            en = english(jp) or ""
+            where = f"raw\t{s and k:#x}" if s == "raw" else f"{s:#x}\t{k}"
+            rows.append(f"{where}\t{int(dec)}\t{off:#x}\t{n}\t{jp}\t{en}\t{'' if not en else 'ok' if encode(en, n) else 'LONG'}")
+    (ROOT / "work/names.tsv").write_text("\n".join(rows) + "\n")
+    hit = [r for r in rows if r.split("\t")[6]]
+    long_ = {r.split("\t")[5] for r in rows if r.endswith("LONG")}
+    print(len(rows), "candidate strings,", len(hit), "with English (", len({r.split('\t')[5] for r in hit}),
+          "unique ),", len(long_), "too long")
+
+
+if __name__ == "__main__":
+    main()
