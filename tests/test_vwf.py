@@ -50,4 +50,12 @@ code6b, code70 = vwf_patch.assemble()  # asserts the chunk limits
 hook = dict(code6b)
 assert hook[0x856D] == bytes.fromhex("4cb88aea") and hook[0x865B] == bytes.fromhex("eaea"), hook[0x856D].hex()
 assert hook[0x8AB8][:2] == bytes.fromhex("c980") and dict(code70)[0x7EF0][:4] == bytes.fromhex("000000ff")
+table, codes = vwf_patch.word_table()  # `$80 n` words: 00-terminated at offset n, inside the patched chunk C
+c70 = dict(code70)[0x7EF0]
+assert c70.endswith(table.ljust(vwf_patch.WORDS_SIZE, b"\0"))
+for jp, en in vwf_patch.WORDS.items():
+    n = codes[jp][1]
+    assert en_encode.decode_text(table[n:table.index(0, n)]) == en, jp
+lst = bytes([6, 18, 25, 4]) + b"k1" + b"".join(b"o" + jp.encode("sjis") + b"d" for jp in vwf_patch.WORDS)[:-1] + b"\0"
+assert vwf_patch.dict_words(lst) == vwf_patch.LIST_WINDOW + b"k1" + b"d".join(b"o" + codes[jp] for jp in vwf_patch.WORDS) + b"\0"
 print("ok", sum(1 for h in hdr if h), "glyphs,", len(rows.rstrip(b"\0")), "row bytes")

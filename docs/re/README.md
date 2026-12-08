@@ -69,7 +69,8 @@ of the header pattern). 312 header-pattern hits.
 
 ## VWF (`tools/vwf/vwf.s`, `tools/vwf_patch.py`, encoding `tools/en_encode.py`)
 - Hook at `$856D` (bytes >= $80): $A0-$DF and $EB-$FF are English, slot = byte & $7F; the old half-width
-  routines (`$8849-$88E7`, `$8AB8-$8B12`, only caller `$8658`) are replaced, half-width ASCII c draws slot c;
+  routines (`$8849-$88E7`, `$8AB8-$8B12`, only caller `$8658`) are replaced, half-width ASCII c draws slot c
+  (space: slot 1, 8 px); `$80 n` draws dictionary word n (`vwf_patch.WORDS`, for 2-byte slots);
   draw/state code in bank $70's padding at `$7EF0`. Font = Saturn's hand-drawn latin12 in records 3 (128 header
   bytes: advance<<4 | first row) and 4 (ink rows, bit 0 = last row), both chain copies.
 - Fill state: v_cur (pixels used in column `$85`-1), valid while `$84` bit 4 is set and `$85` = v_col;
@@ -101,9 +102,13 @@ of the header pattern). 312 header-pattern hits.
   VRAM/record tiles (pairs layout for 8x16 columns).
 - Seen on screen (cold boot): camp tabs ITEMS ? ? STATS ? SETUP, shop BUY SELL EXIT. Battle command buttons not
   seen yet (the test battle auto-resolves).
-- Window colour names (黒 青 赤 緑 紫 灰): inline option list in 0x6012 rec 6 (`k1o黒do青do...` then 4 zero bytes,
-  6 handler pointers, code): 2 bytes per name and nothing can shift. Needs a dictionary code in the VWF (byte $80
-  is never a Shift-JIS lead: `$80 n` -> word n) or relocation. Title logo kept as drawn (as on the Saturn).
+- Window colour names (黒 青 赤 緑 紫 灰): inline option list in 0x6012 rec 6 (`06 12 19 04` = window x, y, width,
+  height in cells, then `k1o黒do青do...` then 4 zero bytes, 6 handler pointers, code): 2 bytes per name. Done
+  (session 9) with the VWF dictionary code `$80 n` (word at offset n of the table `words` in chunk C,
+  `vwf_patch.WORDS`) and the window widened to 0,18,32,4: items are laid out one after another (cursor cell +
+  word), at columns 1, 5, 10, 15, 21, 27. Title logo kept as drawn (as on the Saturn).
+- Menus print a half-width ASCII space as each item's cursor cell; the VWF draws it as slot 1, a blank 8 px cell
+  like the old font (a 4 px space put every first letter under the cursor: "alk Speed").
 
 ## Emulator facts
 - Title ~frame 1500; New Game at 3000 (`i`); intro movies (HuVideo) to ~17000; classroom (Magic School) at ~17580,

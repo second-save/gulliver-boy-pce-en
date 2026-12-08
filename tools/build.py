@@ -74,6 +74,10 @@ def main():
             iso[base + o:base + o + n] = out[o:o + n]
     if nskip:
         print("names not replaced (too long):", sorted(nskip))
+    if not only or 0x6012 in only:  # window colour names: 2-byte dictionary codes (tools/vwf_patch.py WORDS)
+        cur = name_new.get(0x6012, {}).get(6) or gbdisc.decode(orig, *gbdisc.resources(orig, 0x6012, 0x6012 * 2048 + gbdisc.MODULE)[6])
+        name_new.setdefault(0x6012, {})[6] = vwf_patch.dict_words(cur)
+        by_mod.setdefault(0x6012, [])
     for (s, k), tiles in gfx_labels.labels(orig).items():  # menu/battle buttons (tile graphics)
         if not only or s in only:
             name_new.setdefault(s, {})[k] = tiles

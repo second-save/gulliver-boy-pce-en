@@ -22,6 +22,40 @@ REC3, REC4 = 0x80, 0x280
 LIMITS = {"chunkA_end": 0x88E8, "chunkB_end": 0x8B13, "chunkC_end": 0x8000}
 
 
+# dictionary words, printed by the 2-byte code `$80 n` (n = offset in the table `words`, tools/vwf/vwf.s): for
+# 2-byte slots that nothing can shift. Window colour names: option list in 0x6012 record 6 (docs/re/README.md)
+WORDS = {"黒": "Black", "青": "Blue", "赤": "Red", "緑": "Green", "紫": "Purple", "灰": "Gray"}
+WORDS_SIZE = 64
+LIST_WINDOW = bytes([0, 18, 32, 4])
+
+
+def word_table():
+    """-> (table bytes as patched at `words`, {Japanese: 2-byte code})."""
+    table, codes = bytearray(2), {}
+    for jp, en in WORDS.items():
+        codes[jp] = bytes([0x80, len(table)])
+        table += en_encode.encode_text(en) + b"\0"
+    assert len(table) <= WORDS_SIZE and len(table) < 256, len(table)
+    return bytes(table), codes
+
+
+def dict_words(data):
+    """Window colour list (`o 黒 d o 青 d ... o 灰 00`) -> the same bytes with `$80 n` codes."""
+    _, codes = word_table()
+    out = bytearray(data)
+    pat = b"".join(b"o" + jp.encode("sjis") + b"d" for jp in WORDS)[:-1] + b"\0"
+    i = out.find(pat)
+    assert i >= 0 and out.find(pat, i + 1) < 0, "colour list not found once"
+    for j, jp in enumerate(WORDS):
+        out[i + 1 + 4 * j:i + 3 + 4 * j] = codes[jp]
+    # the list's window (x, y, width, height in cells, just before `k1`): 6,18,25,4 -> full screen width so the
+    # English names fit on one row (items at columns 1, 5, 10, 15, 21, 27; "Gray" ends at column 30)
+    w = i - 6
+    assert out[w:w + 6] == bytes.fromhex("06 12 19 04 6b 31"), out[w:w + 6].hex()
+    out[w:w + 4] = LIST_WINDOW
+    return bytes(out)
+
+
 def assemble():
     with tempfile.TemporaryDirectory() as t:
         obj, link, out = (os.path.join(t, n) for n in ("vwf.o", "vwf.link", "vwf.bin"))
@@ -39,7 +73,11 @@ def assemble():
     for name, lim in LIMITS.items():
         assert sym[name] <= lim, f"{name} at {sym[name]:#x} > {lim:#x}"
     bank0 = binary[:0x2000]
-    bank1 = binary[0x2000:]
+    bank1 = bytearray(binary[0x2000:])
+    table, _ = word_table()
+    w = sym["words"] - 0x6000
+    assert sym["chunkC_end"] - sym["words"] == WORDS_SIZE
+    bank1[w:w + len(table)] = table
     ranges6b = [(0x856D, 0x8571), (0x865B, 0x865D), (0x8849, sym["chunkA_end"]), (0x8AB8, sym["chunkB_end"])]
     ranges70 = [(0x7EF0, sym["chunkC_end"])]
     return ([(a, bank0[a - 0x8000:b - 0x8000]) for a, b in ranges6b],
@@ -67,7 +105,9 @@ def font_records():
                 assert not v & 1, f"slot {s:#x}: ink in column 8"
                 rows.append(v | (r == ink[-1]))
     assert len(rows) <= REC4, len(rows)
-    return bytes(hdr), bytes(rows).ljust(REC4, b"\0")
+    assert not hdr[1]
+    hdr[1] = 8 << 4  # half-width ASCII space (vwf.s `ascii`): one blank 8 px cell, the menus' cursor cell
+    return bytes(hdr),bytes(rows).ljust(REC4, b"\0")
 
 
 def apply(iso, parts=("code", "font")):

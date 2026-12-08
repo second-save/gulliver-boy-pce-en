@@ -1,4 +1,4 @@
-# Status (2026-12-08, session 8 end)
+# Status (2026-12-08, session 9 end)
 
 - **Phase:** 7-8. `python3 -X utf8 tools/build.py` -> build/en (all text English except graphics and debug
   menus); warp tool works (tools/warp.sh); in-game QA: classroom, camp menu, a test battle. Next: shop/inn/save QA
@@ -110,13 +110,19 @@
   224-tile record, 0x6012 rec 10 + 0x5012 rec 9; tests/test_gfx.py). Seen on a cold boot: camp tabs, shop
   BUY/SELL/EXIT. docs/re/README.md "Graphics text".
 
+## Session 9 (2026-12-08)
+- Window colour names English (Black Blue Red Green Purple Gray): VWF dictionary code `$80 n` + the list window
+  widened to the full screen width (docs/re/README.md "Graphics text"). Seen on a cold boot: list fits, choosing
+  Red/Gray recolours the windows and the settings row shows the name.
+- Menu cursor cells: the half-width space is 8 px again (was 4: first letters hid under the cursor, "alk Speed");
+  the save prompt's " Yes" pad dropped. Seen: settings screen, inn Yes/No, morning save prompt.
+
 ## Next
-0a. Window colour names (2-byte slots, docs/re/README.md "Graphics text"): dictionary code `$80 n` in tools/vwf/vwf.s.
-    Battle command buttons on screen (a battle that shows the command row).
+0a. Battle command buttons on screen (a battle that shows the command row).
 0. More QA by warp: a story battle with a boss line, other towns' shops (prices/item lists), selling, the
    dev room staff talks (reroute a talk handler with TM2_JMP rather than chasing walkers); map ids/entries from the lib $24 call scan; NPCs by walking (tools/step.sh) or rerouted
    talk handlers (TM2_JMP, handlers from the module's event table).
-0b. Graphics text: camp menu tabs (道具 ? ? 状態 ? 設定), window colour names, title, battle command icons.
+0b. Graphics text: the "?" camp menu tabs, title, battle command icons.
    Saturn's tools/gfx_labels.py approach; PCE tiles in VRAM (dump with Mesen).
 
 ## Older next steps (sessions 1-3, mostly done)

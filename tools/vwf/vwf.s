@@ -59,7 +59,10 @@ ascii:  cmp #$0E                ; A = ASCII - $20; '.' is the old font's x (shop
         lda #$0A
 notdot: clc
         adc #$20
-index:  sta v_idx               ; A = slot
+        cmp #$20                ; half-width space: a full 8 px cell, as the old font (menus print one as the
+        bne index               ; cursor cell before each item)
+        lda #1
+index:  sta v_idx              ; A = slot
         lda #3
         jsr GETREC
         stx $FA
@@ -126,6 +129,7 @@ chunkA_end:                     ; must stay <= $88E8 (checked by vwf_patch.py)
 ; ---- chunk B: $8AB8-$8B12 (old half-width glyph fetch) ---------------------------------------------------
 .ORGA $8AB8
 hook:   cmp #$80
+        beq dict
         bcc ctrl
         cmp #$A0
         bcc sjis
@@ -133,16 +137,26 @@ hook:   cmp #$80
         bcc +
         cmp #$EB
         bcc sjis
-+       and #$7F
-        phy
++       sta words.w            ; one glyph = the word at offset 0
+        cla
+        bra word
+dict:   lda $E000,y             ; $80 n: word at offset n of the table (2-byte slots, e.g. window colours)
+        iny
+word:   phy
         tax
         tma #$20                ; the font lookup maps $A000-$DFFF; the kanji path never did
         pha
         tma #$40
         pha
-        txa
+-       lda words.w,x
+        beq +
+        phx
+        and #$7F
         jsr index
-        pla
+        plx
+        inx
+        bra -
++       pla
         tam #$40
         pla
         tam #$20
@@ -223,4 +237,7 @@ total:  lda v_hdr               ; A = fill + advance
         clc
         adc v_cur
         rts
+
+words:  .db 0, 0                ; offset 0: one-glyph word (hook); dictionary words from offset 2, each
+        .dsb 62, 0              ; 00-terminated, filled in by tools/vwf_patch.py (WORDS)
 chunkC_end:                     ; must stay <= $8000 (checked by vwf_patch.py)
