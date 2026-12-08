@@ -41,6 +41,7 @@ BANKS 2
 .DEFINE v_hdr  $7EF1
 .DEFINE v_cur  $7EF2
 .DEFINE v_col  $7EF3
+.DEFINE v_row  $7EF4    ; row of that column too (a label on another row can share the column number)
 
 ; ---- dispatcher hook: bytes >= $80 (was CMP #$80 / BCC $859F) --------------------------------------------
 .ORGA $856D
@@ -92,12 +93,19 @@ skip:   jsr getrow              ; until the row with bit 0 (last row of the slot
 next:   iny
         bra -
 found:  cla                     ; pixels already used in column $85-1
-        bbr4 $84,+
-        lda #4                  ; a kanji's half column
-        ldx $85                 ; (every position change clears bit 4, so the column identifies the last glyph)
+        bbr4 $84,+              ; bit 4 survives some position changes (a label after a half-filled name)
+        ldx $85
         cpx v_col
-        bne +
+        bne kanji
+        ldx $86
+        cpx v_row
+        bne kanji
         lda v_cur               ; still where the last English glyph left it
+        bra +
+kanji:  ldx v_col               ; $FE: the last glyph was a kanji (hook), its half column
+        cpx #$FE
+        bne +                   ; else a fresh position: 0
+        lda #4
 +       sta v_cur
         ldx #$1F                ; clear the glyph buffer only: $3664 is plane 3 of every tile (window fill)
 -       stz BUF,x
@@ -163,7 +171,11 @@ word:   phy
         ply
         jmp $8663               ; same exit as the half-width path
 ctrl:   jmp $859F
-sjis:   jmp $8571
+sjis:   pha
+        lda #$FE                ; v_col $FE: a kanji is drawn last (its half column = 4 px, see found)
+        sta v_col
+        pla
+        jmp $8571
 
 getrow: lda ($FC)
         inc $FC
@@ -175,7 +187,7 @@ chunkB_end:                     ; must stay <= $8B13 (checked by vwf_patch.py)
 ; ---- chunk C: bank $70 (resident, mapped at $6000), its FF padding $7EEB-$7FFF ----------------------------
 .BANK 1 SLOT 1
 .ORGA $7EF0
-        .db 0, 0, 0, $FF        ; v_idx v_hdr v_cur v_col
+        .db 0, 0, 0, $FF, 0     ; v_idx v_hdr v_cur v_col v_row
 draw:   ldx v_cur
         beq newcol              ; X = 0: left halves into a fresh column
         lda LASTLO              ; OR the left halves into the half-filled column
@@ -225,6 +237,8 @@ adv:    jsr total               ; new fill of the last column
         smb4 $84
         lda $85
         sta v_col
+        lda $86
+        sta v_row
         rts
 +       rmb4 $84
         rts

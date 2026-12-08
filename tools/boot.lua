@@ -121,8 +121,10 @@ if wa then
     local ret = emu.read(sp + 1, emu.memType.pceMemory) + 256 * emu.read(sp + 2, emu.memType.pceMemory) + 1
     local code = {}  -- the live code before the write, to find the routine in whatever bank is mapped
     for a = s["cpu.pc"] - 64, s["cpu.pc"] + 15 do code[#code + 1] = string.format("%02x", emu.read(a, emu.memType.pceMemory)) end
-    wf:write(string.format("f%d %02X pc %04X ret %04X code@%04X %s\n", n, value, s["cpu.pc"], ret, s["cpu.pc"] - 64,
-      table.concat(code)))
+    local zp = {}  -- text engine state: $82 window, $84 flags, $85 column, $86 row
+    for a = 0x2082, 0x2086 do zp[#zp + 1] = string.format("%02x", emu.read(a, emu.memType.pceMemory)) end
+    wf:write(string.format("f%d %02X pc %04X ret %04X zp82 %s code@%04X %s\n", n, value, s["cpu.pc"], ret,
+      table.concat(zp, " "), s["cpu.pc"] - 64, table.concat(code)))
     wf:flush()
   end, emu.callbackType.write, wa, wa)
 end

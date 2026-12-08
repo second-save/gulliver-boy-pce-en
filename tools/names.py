@@ -204,9 +204,20 @@ def encode(en, size):
     return b + bytes([en_encode.ENC[en_encode.PAD]]) * (size - len(b)) if len(b) <= size else None
 
 
+def _stat_labels():
+    """Battle STATS labels 攻　防　{x-6}{y+2}賢　早　{x-6}{y+2}体 (every map module + 0x4022): each label is a 2-byte
+    slot and each 　 after it a buff-arrow slot the game rewrites at run time, so only the kanji change (Saturn
+    wording). "At" + 12 px + "Df" + 12 px = 46 px: still 6 columns for {x-6}."""
+    jp = en = "攻　防　".encode("sjis") + b"x-6y+2" + "賢　早　".encode("sjis") + b"x-6y+2" + "体".encode("sjis")
+    for k, e in zip("攻防賢早体", ("At", "Df", "In", "Sp", "Vi")):
+        en = en.replace(k.encode("sjis"), encode(e, 2))
+    return jp, en
+
+
 def patch(data, found):
     """-> (new data, [(offset, Japanese, English, reason)] not replaced)."""
-    data, skipped = bytearray(data), []
+    jp, en = _stat_labels()
+    data, skipped = bytearray(data.replace(jp, en)), []
     for off, n, jp in found:
         en = english(jp)
         b = encode(en, n) if en else None
