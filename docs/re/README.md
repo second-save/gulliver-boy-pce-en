@@ -100,8 +100,15 @@ of the header pattern). 312 header-pattern hits.
   Unlike the Saturn, tile 202 is a fill tile (no マップ button). 190-194 (金 + ?) unknown, left Japanese.
   `tools/gfx_labels.py` (ported from the Saturn) redraws them; build.py applies it. `tools/vramtiles.py` renders
   VRAM/record tiles (pairs layout for 8x16 columns).
-- Seen on screen (cold boot): camp tabs ITEMS ? ? STATS ? SETUP, shop BUY SELL EXIT. Battle command buttons not
-  seen yet (the test battle auto-resolves).
+- Seen on screen (cold boot): camp tabs ITEMS ? ? STATS ? SETUP, shop BUY SELL EXIT, battle command row
+  HAND ? ITEMS DEF RUN STATS (original 左手 ? 道具 守る 逃げる 状態: the "?" is the original's).
+- Real battle recipe (session 9): `tools/warp.sh CUE OUT 24d 10 450` (module 0x782 = maps 0x24D-0x251, a cave),
+  then from its warp.mss `TM2_KEYS="10-200:up;210-400:down;410-600:up"` -> "Felinor appeared!" at ~560; in battle
+  only short presses register (`TM2_MASH="i:700-920:60"`, held keys are ignored); the command row shows at ~1900
+  with `TM2_MASH="i:1300-2600:90"` from frame 925. Same frames on the original disc.
+- The battle-test map's (0x36) battles are demo battles ("模範バトル"): its map event type $10 ($8C5B, looked up by
+  the dispatcher at $5189 in bank $69) shows the debug menus instead of the command row; poking the table after
+  the battle starts does nothing (looked up earlier). Use the cave above for real battles.
 - Window colour names (黒 青 赤 緑 紫 灰): inline option list in 0x6012 rec 6 (`06 12 19 04` = window x, y, width,
   height in cells, then `k1o黒do青do...` then 4 zero bytes, 6 handler pointers, code): 2 bytes per name. Done
   (session 9) with the VWF dictionary code `$80 n` (word at offset n of the table `words` in chunk C,

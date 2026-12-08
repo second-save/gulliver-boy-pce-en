@@ -117,9 +117,12 @@
 - Menu cursor cells: the half-width space is 8 px again (was 4: first letters hid under the cursor, "alk Speed");
   the save prompt's " Yes" pad dropped. Seen: settings screen, inn Yes/No, morning save prompt.
 
+- Real random battle reached by warp (cave map 0x24D, recipe in docs/re/README.md "Graphics text"): battle
+  messages English ("Felinor fired an arrow!"), command row HAND ? ITEMS DEF RUN STATS matches the original's 6
+  buttons. tools/boot.lua TM2_POKE takes `k` + a card RAM offset.
+
 ## Next
-0a. Battle command buttons on screen (a battle that shows the command row).
-0. More QA by warp: a story battle with a boss line, other towns' shops (prices/item lists), selling, the
+0. More QA by warp: battle submenus (HAND targets, ITEMS, STATS) from the cave battle, a story battle with a boss line, other towns' shops (prices/item lists), selling, the
    dev room staff talks (reroute a talk handler with TM2_JMP rather than chasing walkers); map ids/entries from the lib $24 call scan; NPCs by walking (tools/step.sh) or rerouted
    talk handlers (TM2_JMP, handlers from the module's event table).
 0b. Graphics text: the "?" camp menu tabs, title, battle command icons.

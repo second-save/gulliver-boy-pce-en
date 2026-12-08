@@ -279,15 +279,17 @@ if slo then
 end
 
 --   TM2_POKE="17310:2020:08"  at that frame, OR a byte (hex) into a CPU address (hex); several joined by ;
+--   "17310:k2135A:80" = card RAM offset instead (k prefix; module images sit at card RAM 0x20000-0x2FFFF)
 local pokes = {}
-for fr, a, v in (os.getenv("TM2_POKE") or ""):gmatch("(%d+):(%x+):(%x+)") do
-  pokes[#pokes + 1] = { tonumber(fr), tonumber(a, 16), tonumber(v, 16) }
+for fr, k, a, v in (os.getenv("TM2_POKE") or ""):gmatch("(%d+):(k?)(%x+):(%x+)") do
+  pokes[#pokes + 1] = { tonumber(fr), tonumber(a, 16), tonumber(v, 16),
+    k == "k" and emu.memType.pceCardRam or emu.memType.pceMemory }
 end
 
 emu.addEventCallback(function()
   n = n + 1
   for _, p in ipairs(pokes) do
-    if n == p[1] then emu.write(p[2], emu.read(p[2], emu.memType.pceMemory) | p[3], emu.memType.pceMemory) end
+    if n == p[1] then emu.write(p[2], emu.read(p[2], p[4]) | p[3], p[4]) end
   end
   if n == FRAMES and wtype then watch_report() end
   if n % EVERY == 0 or n == FRAMES then
