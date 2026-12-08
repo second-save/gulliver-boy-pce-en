@@ -100,9 +100,14 @@
   cell clips a first letter, the original pads with a space); status "バリア" -> "Shield"; casino
   "BIG&SMALL: play it?". The "LV 3 / place / 0:01" slashes are the original's.
 
+- Session 7: leftover scans of the item list (0x5012: only byte noise left) and battle modules: added きらめいた
+  "sparkled", 未熟者めが… "Greenhorn…", ゴールド "Gold". Ending by warp (map 0x750 entry $10 from the classroom:
+  "Huh? Hey! Misty!..." -> San Marco dev room, narration English and fits); the developers walk around, none
+  talked to yet (their messages: text/pce_only.json 0x2142/22-23, 0x3a02/81-83).
+
 ## Next
 0. More QA by warp: a story battle with a boss line, other towns' shops (prices/item lists), selling, the
-   ending/credits; map ids/entries from the lib $24 call scan; NPCs by walking (tools/step.sh) or rerouted
+   dev room staff talks (reroute a talk handler with TM2_JMP rather than chasing walkers); map ids/entries from the lib $24 call scan; NPCs by walking (tools/step.sh) or rerouted
    talk handlers (TM2_JMP, handlers from the module's event table).
 0b. Graphics text: camp menu tabs (道具 ? ? 状態 ? 設定), window colour names, title, battle command icons.
    Saturn's tools/gfx_labels.py approach; PCE tiles in VRAM (dump with Mesen).
