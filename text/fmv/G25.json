@@ -1,0 +1,35 @@
+[
+ {
+  "start": 74,
+  "end": 113,
+  "en": "Can't they see they're just ants taking on an elephant?",
+  "score": 0.58,
+  "offset": -6.1,
+  "sat": [
+   13.48,
+   17.37
+  ]
+ },
+ {
+  "start": 122,
+  "end": 140,
+  "en": "There's no cure for fools.",
+  "score": 0.56,
+  "offset": -6.1,
+  "sat": [
+   18.34,
+   20.09
+  ]
+ },
+ {
+  "start": 148,
+  "end": 169,
+  "en": "No matter! Kill them all!",
+  "score": 0.56,
+  "offset": -6.1,
+  "sat": [
+   20.94,
+   23.0
+  ]
+ }
+]

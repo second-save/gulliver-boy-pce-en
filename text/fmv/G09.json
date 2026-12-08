@@ -1,0 +1,222 @@
+[
+ {
+  "start": 4,
+  "end": 11,
+  "en": "Nichirin.",
+  "score": 0.18,
+  "offset": -4.85,
+  "sat": [
+   5.22,
+   5.98
+  ]
+ },
+ {
+  "start": 16,
+  "end": 61,
+  "en": "Even you... Get in my way, and I'll kill you!",
+  "score": 0.42,
+  "offset": -4.85,
+  "sat": [
+   6.5,
+   11.0
+  ]
+ },
+ {
+  "start": 182,
+  "end": 199,
+  "en": "You okay?",
+  "score": 0.61,
+  "offset": -4.75,
+  "sat": [
+   22.98,
+   24.66
+  ]
+ },
+ {
+  "start": 205,
+  "end": 225,
+  "en": "Hey, what d'you think you're doing to a woman?!",
+  "score": 0.59,
+  "offset": -4.75,
+  "sat": [
+   25.29,
+   27.3
+  ]
+ },
+ {
+  "start": 225,
+  "end": 246,
+  "en": "Call yourself a man?!",
+  "score": 0.53,
+  "offset": -4.8,
+  "sat": [
+   27.3,
+   29.4
+  ]
+ },
+ {
+  "start": 252,
+  "end": 266,
+  "en": "\"Call yourself a man,\" you say?",
+  "score": 0.34,
+  "offset": -4.8,
+  "sat": [
+   30.02,
+   31.42
+  ]
+ },
+ {
+  "start": 274,
+  "end": 279,
+  "en": "Hm?!",
+  "score": 0.35,
+  "offset": -4.8,
+  "sat": [
+   32.26,
+   32.76
+  ]
+ },
+ {
+  "start": 281,
+  "end": 289,
+  "en": "Waaagh!",
+  "score": 0.32,
+  "offset": -4.65,
+  "sat": [
+   32.76,
+   33.62
+  ]
+ },
+ {
+  "start": 324,
+  "end": 348,
+  "en": "Don't go peddling your manhood so cheaply.",
+  "score": 0.24,
+  "offset": -4.65,
+  "sat": [
+   37.06,
+   39.51
+  ]
+ },
+ {
+  "start": 435,
+  "end": 463,
+  "en": "Then save these women from the flames, if you can.",
+  "score": 0.45,
+  "offset": -4.65,
+  "sat": [
+   48.23,
+   50.95
+  ]
+ },
+ {
+  "start": 463,
+  "end": 482,
+  "en": "Stake your manhood on it.",
+  "score": 0.45,
+  "offset": -4.65,
+  "sat": [
+   50.95,
+   52.89
+  ]
+ },
+ {
+  "start": 489,
+  "end": 505,
+  "en": "I'll be taking this.",
+  "score": 0.43,
+  "offset": -4.65,
+  "sat": [
+   53.61,
+   55.22
+  ]
+ },
+ {
+  "start": 535,
+  "end": 544,
+  "en": "Ah!",
+  "score": 0.45,
+  "offset": -4.6,
+  "sat": [
+   58.18,
+   59.03
+  ]
+ },
+ {
+  "start": 551,
+  "end": 575,
+  "en": "I'll get that back, you'll see!",
+  "score": 0.52,
+  "offset": -4.6,
+  "sat": [
+   59.72,
+   62.14
+  ]
+ },
+ {
+  "start": 609,
+  "end": 629,
+  "en": "Let's get out! This way!",
+  "score": 0.34,
+  "offset": -4.6,
+  "sat": [
+   65.58,
+   67.54
+  ]
+ },
+ {
+  "start": 732,
+  "end": 745,
+  "en": "",
+  "score": 0.55,
+  "offset": -4.55,
+  "sat": [
+   77.86,
+   79.1
+  ]
+ },
+ {
+  "start": 782,
+  "end": 811,
+  "en": "Idiot! You'll make the rocks mad again!",
+  "score": 0.59,
+  "offset": -4.55,
+  "sat": [
+   82.8,
+   85.7
+  ]
+ },
+ {
+  "start": 810,
+  "end": 820,
+  "en": "But...",
+  "score": 0.63,
+  "offset": -4.6,
+  "sat": [
+   85.7,
+   86.7
+  ]
+ },
+ {
+  "start": 875,
+  "end": 892,
+  "en": "I'm staying with Gulliver!",
+  "score": 0.11,
+  "offset": -4.6,
+  "sat": [
+   92.17,
+   93.85
+  ]
+ },
+ {
+  "start": 904,
+  "end": 924,
+  "en": "We promised to always stick together, didn't we?",
+  "score": 0.2,
+  "offset": -4.6,
+  "sat": [
+   95.05,
+   97.11
+  ]
+ }
+]

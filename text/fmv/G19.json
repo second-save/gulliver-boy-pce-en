@@ -1,0 +1,24 @@
+[
+ {
+  "start": 98,
+  "end": 114,
+  "en": "See that? That's my power!",
+  "score": 0.71,
+  "offset": -4.3,
+  "sat": [
+   14.1,
+   15.7
+  ]
+ },
+ {
+  "start": 113,
+  "end": 141,
+  "en": "Gulliver, the rest is up to you!",
+  "score": 0.57,
+  "offset": -4.35,
+  "sat": [
+   15.7,
+   18.5
+  ]
+ }
+]

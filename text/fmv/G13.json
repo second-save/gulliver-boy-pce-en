@@ -1,0 +1,145 @@
+[
+ {
+  "start": 20,
+  "end": 31,
+  "en": "",
+  "score": 0.55,
+  "offset": -1.0,
+  "sat": [
+   3.02,
+   4.12
+  ]
+ },
+ {
+  "start": 135,
+  "end": 156,
+  "en": "Third son: Martis the Merciless!",
+  "score": 0.68,
+  "offset": -0.95,
+  "sat": [
+   14.47,
+   16.61
+  ]
+ },
+ {
+  "start": 156,
+  "end": 194,
+  "en": "I'm going to make Rome over, my way!",
+  "score": 0.74,
+  "offset": -0.95,
+  "sat": [
+   16.61,
+   20.35
+  ]
+ },
+ {
+  "start": 194,
+  "end": 233,
+  "en": "You should be grateful. Resist my ways, and...",
+  "score": 0.59,
+  "offset": -0.95,
+  "sat": [
+   20.35,
+   24.31
+  ]
+ },
+ {
+  "start": 234,
+  "end": 250,
+  "en": "Squish! You're dead!",
+  "score": 0.5,
+  "offset": -0.9,
+  "sat": [
+   24.31,
+   25.95
+  ]
+ },
+ {
+  "start": 250,
+  "end": 294,
+  "en": "I'm the second son! Gorgos of Steel!",
+  "score": 0.66,
+  "offset": -0.9,
+  "sat": [
+   25.95,
+   30.31
+  ]
+ },
+ {
+  "start": 294,
+  "end": 338,
+  "en": "Fight back with guts! I'll whip you into shape!",
+  "score": 0.59,
+  "offset": -0.9,
+  "sat": [
+   30.31,
+   34.69
+  ]
+ },
+ {
+  "start": 337,
+  "end": 359,
+  "en": "Weaklings die!",
+  "score": 0.48,
+  "offset": -0.95,
+  "sat": [
+   34.69,
+   36.85
+  ]
+ },
+ {
+  "start": 360,
+  "end": 393,
+  "en": "And I am the eldest: Eroica the Perfect.",
+  "score": 0.54,
+  "offset": -0.85,
+  "sat": [
+   36.85,
+   40.18
+  ]
+ },
+ {
+  "start": 415,
+  "end": 442,
+  "en": "As of today, Rome is our territory.",
+  "score": 0.58,
+  "offset": -0.85,
+  "sat": [
+   42.41,
+   45.13
+  ]
+ },
+ {
+  "start": 442,
+  "end": 471,
+  "en": "The new Rome belongs to Ispania.",
+  "score": 0.64,
+  "offset": -0.85,
+  "sat": [
+   45.13,
+   48.03
+  ]
+ },
+ {
+  "start": 472,
+  "end": 515,
+  "en": "We, the Trio de Ispania, shall rule this Rome!",
+  "score": 0.68,
+  "offset": -0.8,
+  "sat": [
+   48.03,
+   52.31
+  ]
+ },
+ {
+  "start": 515,
+  "end": 551,
+  "en": "And we offer Rome up to our lord Judau!",
+  "score": 0.69,
+  "offset": -0.75,
+  "sat": [
+   52.31,
+   55.87
+  ]
+ }
+]

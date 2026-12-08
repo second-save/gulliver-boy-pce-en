@@ -121,7 +121,15 @@
   messages English ("Felinor fired an arrow!"), command row HAND ? ITEMS DEF RUN STATS matches the original's 6
   buttons. tools/boot.lua TM2_POKE takes `k` + a card RAM offset.
 
+## Session 10 (2026-12-08)
+- Menu fragments: a stale VWF half-column flag merged a label into the last text (status "HP"); battle STATS
+  labels At Df / In Sp / Vi (commit 899777e).
+- Movie subtitles (docs/re/README.md "Movies and subtitles"): 24 movies, 221 cues from the Saturn script, sprites
+  in the black band under the picture. Seen: the whole intro (G01) subtitled, classroom sprites fine afterwards.
+  Not seen yet: the other 23 subtitled movies (timings are picture-matched, offsets in text/fmv/Gxx.json).
+
 ## Next
+0. Watch the other subtitled movies (warp to their story points or play them in the player with TM2_JMP).
 0. More QA by warp: battle submenus (HAND targets, ITEMS, STATS) from the cave battle, a story battle with a boss line, other towns' shops (prices/item lists), selling, the
    dev room staff talks (reroute a talk handler with TM2_JMP rather than chasing walkers); map ids/entries from the lib $24 call scan; NPCs by walking (tools/step.sh) or rerouted
    talk handlers (TM2_JMP, handlers from the module's event table).

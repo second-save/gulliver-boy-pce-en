@@ -1,0 +1,79 @@
+[
+ {
+  "start": 35,
+  "end": 44,
+  "en": "Well, well.",
+  "score": 0.72,
+  "offset": -1.0,
+  "sat": [
+   4.49,
+   5.37
+  ]
+ },
+ {
+  "start": 55,
+  "end": 76,
+  "en": "Quite the feisty young lady.",
+  "score": 0.62,
+  "offset": -0.95,
+  "sat": [
+   6.47,
+   8.57
+  ]
+ },
+ {
+  "start": 307,
+  "end": 318,
+  "en": "My name is Gecko.",
+  "score": 0.69,
+  "offset": -1.1,
+  "sat": [
+   31.82,
+   32.89
+  ]
+ },
+ {
+  "start": 329,
+  "end": 357,
+  "en": "Call it a reward for your foolish courage.",
+  "score": 0.69,
+  "offset": -0.8,
+  "sat": [
+   33.7,
+   36.57
+  ]
+ },
+ {
+  "start": 387,
+  "end": 395,
+  "en": "You're tough, pal...",
+  "score": 0.63,
+  "offset": -0.95,
+  "sat": [
+   39.69,
+   40.47
+  ]
+ },
+ {
+  "start": 428,
+  "end": 441,
+  "en": "How could you lose?!",
+  "score": 0.51,
+  "offset": -0.85,
+  "sat": [
+   43.69,
+   44.95
+  ]
+ },
+ {
+  "start": 451,
+  "end": 458,
+  "en": "Ugh!",
+  "score": 0.63,
+  "offset": -0.85,
+  "sat": [
+   46.02,
+   46.74
+  ]
+ }
+]

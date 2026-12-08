@@ -1,0 +1,79 @@
+[
+ {
+  "start": 542,
+  "end": 586,
+  "en": "Through this battle, you learned to care for others",
+  "score": 0.62,
+  "offset": -3.05,
+  "sat": [
+   57.35,
+   61.7
+  ]
+ },
+ {
+  "start": 595,
+  "end": 626,
+  "en": "and regained the true beauty of a fairy's heart.",
+  "score": 0.44,
+  "offset": -3.0,
+  "sat": [
+   62.57,
+   65.62
+  ]
+ },
+ {
+  "start": 637,
+  "end": 647,
+  "en": "That voice just now...",
+  "score": 0.47,
+  "offset": -3.1,
+  "sat": [
+   66.9,
+   67.9
+  ]
+ },
+ {
+  "start": 866,
+  "end": 873,
+  "en": "How did you get here?",
+  "score": 0.62,
+  "offset": -3.0,
+  "sat": [
+   89.7,
+   90.4
+  ]
+ },
+ {
+  "start": 887,
+  "end": 930,
+  "en": "Well, I bought an extension cord,\nso now it can fly all the way here!",
+  "score": 0.43,
+  "offset": -3.0,
+  "sat": [
+   91.8,
+   96.1
+  ]
+ },
+ {
+  "start": 930,
+  "end": 975,
+  "en": "Plus four more old guys,\na twelve-cylinder engine!",
+  "score": 0.46,
+  "offset": -3.0,
+  "sat": [
+   96.1,
+   100.6
+  ]
+ },
+ {
+  "start": 1022,
+  "end": 1040,
+  "en": "I'll fly you to your ship! Hop on!",
+  "score": 0.31,
+  "offset": -3.0,
+  "sat": [
+   105.3,
+   107.1
+  ]
+ }
+]

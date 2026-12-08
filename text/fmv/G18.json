@@ -1,0 +1,90 @@
+[
+ {
+  "start": 106,
+  "end": 128,
+  "en": "The invincible fortress of Gibraltar is complete!",
+  "score": 0.5,
+  "offset": 0.0,
+  "sat": [
+   10.57,
+   12.83
+  ]
+ },
+ {
+  "start": 128,
+  "end": 152,
+  "en": "From now on, with this fortress as our base,",
+  "score": 0.54,
+  "offset": -0.05,
+  "sat": [
+   12.83,
+   15.31
+  ]
+ },
+ {
+  "start": 154,
+  "end": 181,
+  "en": "we will attack every port in the world!",
+  "score": 0.52,
+  "offset": 0.15,
+  "sat": [
+   15.31,
+   17.93
+  ]
+ },
+ {
+  "start": 196,
+  "end": 225,
+  "en": "Might is truth! Might is justice!",
+  "score": 0.68,
+  "offset": 0.05,
+  "sat": [
+   19.56,
+   22.52
+  ]
+ },
+ {
+  "start": 226,
+  "end": 268,
+  "en": "And those who hold the greatest might... are us!",
+  "score": 0.71,
+  "offset": 0.15,
+  "sat": [
+   22.52,
+   26.71
+  ]
+ },
+ {
+  "start": 289,
+  "end": 320,
+  "en": "With this absolute power,",
+  "score": 0.68,
+  "offset": 0.15,
+  "sat": [
+   28.78,
+   31.84
+  ]
+ },
+ {
+  "start": 320,
+  "end": 366,
+  "en": "we will build a thousand-year kingdom of Ispania, for Ispania!",
+  "score": 0.58,
+  "offset": 0.15,
+  "sat": [
+   31.84,
+   36.5
+  ]
+ },
+ {
+  "start": 445,
+  "end": 477,
+  "en": "The world shall bow before Ispania!",
+  "score": 0.72,
+  "offset": 0.2,
+  "sat": [
+   44.3,
+   47.5
+  ]
+ }
+]

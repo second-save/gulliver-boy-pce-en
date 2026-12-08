@@ -1,0 +1,101 @@
+[
+ {
+  "start": 7,
+  "end": 17,
+  "en": "Ready the Vulcan guns!",
+  "score": 0.63,
+  "offset": -4.65,
+  "sat": [
+   5.4,
+   6.4
+  ]
+ },
+ {
+  "start": 65,
+  "end": 72,
+  "en": "Fire!",
+  "score": 0.68,
+  "offset": -4.65,
+  "sat": [
+   11.2,
+   11.9
+  ]
+ },
+ {
+  "start": 110,
+  "end": 121,
+  "en": "Listen up, Gulliver!",
+  "score": 0.58,
+  "offset": -4.7,
+  "sat": [
+   15.7,
+   16.8
+  ]
+ },
+ {
+  "start": 127,
+  "end": 148,
+  "en": "In this world, there are two kinds of pirates.",
+  "score": 0.57,
+  "offset": -4.65,
+  "sat": [
+   17.4,
+   19.42
+  ]
+ },
+ {
+  "start": 147,
+  "end": 170,
+  "en": "Pirates who are already dead...",
+  "score": 0.61,
+  "offset": -4.7,
+  "sat": [
+   19.42,
+   21.68
+  ]
+ },
+ {
+  "start": 170,
+  "end": 194,
+  "en": "and pirates who are about to die!",
+  "score": 0.66,
+  "offset": -4.65,
+  "sat": [
+   21.68,
+   24.06
+  ]
+ },
+ {
+  "start": 200,
+  "end": 217,
+  "en": "Men! We're going in!",
+  "score": 0.53,
+  "offset": -4.65,
+  "sat": [
+   24.7,
+   26.4
+  ]
+ },
+ {
+  "start": 218,
+  "end": 226,
+  "en": "Silver!",
+  "score": 0.55,
+  "offset": -4.6,
+  "sat": [
+   26.4,
+   27.2
+  ]
+ },
+ {
+  "start": 275,
+  "end": 287,
+  "en": "The rest is up to you!",
+  "score": 0.52,
+  "offset": -4.65,
+  "sat": [
+   32.2,
+   33.4
+  ]
+ }
+]

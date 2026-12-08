@@ -16,6 +16,7 @@ import en_encode  # noqa: E402
 import fit  # noqa: E402
 import gbdisc  # noqa: E402
 import gfx_labels  # noqa: E402
+import movsub  # noqa: E402
 import names  # noqa: E402
 import satmap  # noqa: E402
 import survey  # noqa: E402
@@ -46,6 +47,7 @@ def main():
     orig = gbdisc.load()
     iso = bytearray(orig)
     vwf_patch.apply(iso)
+    movsub.apply(iso)  # movie subtitles (raw player sectors + movie header sectors)
     sat = satmap.saturn()
     by_mod = {}
     banks = satmap.pce_messages(orig)

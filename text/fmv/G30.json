@@ -1,0 +1,134 @@
+[
+ {
+  "start": 51,
+  "end": 63,
+  "en": "Heh heh heh...",
+  "score": 0.54,
+  "offset": 0.0,
+  "sat": [
+   5.13,
+   6.26
+  ]
+ },
+ {
+  "start": 69,
+  "end": 79,
+  "en": "Hm?",
+  "score": 0.49,
+  "offset": 0.0,
+  "sat": [
+   6.95,
+   7.95
+  ]
+ },
+ {
+  "start": 79,
+  "end": 154,
+  "en": "Humans really are no good. They break so easily.",
+  "score": 0.44,
+  "offset": -0.05,
+  "sat": [
+   7.95,
+   15.48
+  ]
+ },
+ {
+  "start": 163,
+  "end": 183,
+  "en": "And so I am revived...",
+  "score": 0.59,
+  "offset": -0.05,
+  "sat": [
+   16.36,
+   18.36
+  ]
+ },
+ {
+  "start": 184,
+  "end": 218,
+  "en": "by feeding on the worthless lives of my sweet little believers.",
+  "score": 0.57,
+  "offset": 0.05,
+  "sat": [
+   18.36,
+   21.78
+  ]
+ },
+ {
+  "start": 230,
+  "end": 260,
+  "en": "From now on, I shall rule this world.",
+  "score": 0.68,
+  "offset": 0.1,
+  "sat": [
+   22.89,
+   25.93
+  ]
+ },
+ {
+  "start": 260,
+  "end": 295,
+  "en": "Now, let me show you something amusing.",
+  "score": 0.58,
+  "offset": 0.05,
+  "sat": [
+   25.93,
+   29.5
+  ]
+ },
+ {
+  "start": 404,
+  "end": 412,
+  "en": "Behold. Ispania.",
+  "score": 0.52,
+  "offset": 0.15,
+  "sat": [
+   40.26,
+   41.08
+  ]
+ },
+ {
+  "start": 512,
+  "end": 530,
+  "en": "Where shall it be?",
+  "score": 0.54,
+  "offset": 0.2,
+  "sat": [
+   51.05,
+   52.81
+  ]
+ },
+ {
+  "start": 529,
+  "end": 549,
+  "en": "Venice? Albarn?",
+  "score": 0.41,
+  "offset": 0.1,
+  "sat": [
+   52.81,
+   54.84
+  ]
+ },
+ {
+  "start": 613,
+  "end": 624,
+  "en": "I'll enjoy watching...",
+  "score": 0.66,
+  "offset": 0.15,
+  "sat": [
+   61.22,
+   62.3
+  ]
+ },
+ {
+  "start": 635,
+  "end": 673,
+  "en": "the foolish humans there die.",
+  "score": 0.64,
+  "offset": 0.2,
+  "sat": [
+   63.37,
+   67.16
+  ]
+ }
+]

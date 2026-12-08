@@ -1,0 +1,57 @@
+[
+ {
+  "start": 4,
+  "end": 30,
+  "en": "Tonight, the dream that never ends...",
+  "score": 0.62,
+  "offset": -3.55,
+  "sat": [
+   3.94,
+   6.58
+  ]
+ },
+ {
+  "start": 44,
+  "end": 70,
+  "en": "is the finest wine and heavenly pleasures!",
+  "score": 0.54,
+  "offset": -3.4,
+  "sat": [
+   7.78,
+   10.44
+  ]
+ },
+ {
+  "start": 71,
+  "end": 88,
+  "en": "Come on, join us!",
+  "score": 0.5,
+  "offset": -3.3,
+  "sat": [
+   10.44,
+   12.12
+  ]
+ },
+ {
+  "start": 97,
+  "end": 122,
+  "en": "The palace of love and hope: the Fullmoon Palace!",
+  "score": 0.49,
+  "offset": -3.3,
+  "sat": [
+   12.97,
+   15.49
+  ]
+ },
+ {
+  "start": 124,
+  "end": 151,
+  "en": "Fullmoon Palace! It's the Fullmoon Palace!",
+  "score": 0.48,
+  "offset": -3.05,
+  "sat": [
+   15.49,
+   18.19
+  ]
+ }
+]

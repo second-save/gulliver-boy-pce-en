@@ -11,7 +11,8 @@ end, emu.callbackType.exec, 0x0000, 0xFFFF)
 emu.addEventCallback(function()
   n = n + 1
   if n < FRAMES then return end
-  for _, t in ipairs({ "pceMemory", "pceWorkRam", "pceCdromRam", "pceCardRam", "pceAdpcmRam", "pceVideoRam" }) do
+  for _, t in ipairs({ "pceMemory", "pceWorkRam", "pceCdromRam", "pceCardRam", "pceAdpcmRam", "pceVideoRam",
+                       "pceArcadeCardRam", "pceSpriteRam" }) do
     local mt = emu.memType[t]
     local size = t == "pceMemory" and 0x10000 or emu.getMemorySize(mt)
     local b = {}

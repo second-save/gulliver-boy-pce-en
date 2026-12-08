@@ -1,0 +1,68 @@
+[
+ {
+  "start": 9,
+  "end": 18,
+  "en": "Behold!",
+  "score": 0.58,
+  "offset": -0.5,
+  "sat": [
+   1.45,
+   2.3
+  ]
+ },
+ {
+  "start": 29,
+  "end": 60,
+  "en": "The rarest thing in all the world: a fairy child!",
+  "score": 0.39,
+  "offset": -0.45,
+  "sat": [
+   3.4,
+   6.42
+  ]
+ },
+ {
+  "start": 195,
+  "end": 207,
+  "en": "What's with that look?",
+  "score": 0.61,
+  "offset": -0.35,
+  "sat": [
+   19.82,
+   21.05
+  ]
+ },
+ {
+  "start": 270,
+  "end": 289,
+  "en": "And you are?",
+  "score": 0.75,
+  "offset": -0.35,
+  "sat": [
+   27.4,
+   29.3
+  ]
+ },
+ {
+  "start": 295,
+  "end": 313,
+  "en": "G-Gulliver.",
+  "score": 0.7,
+  "offset": -0.35,
+  "sat": [
+   29.86,
+   31.7
+  ]
+ },
+ {
+  "start": 344,
+  "end": 363,
+  "en": "I like you.",
+  "score": 0.58,
+  "offset": -0.3,
+  "sat": [
+   34.73,
+   36.6
+  ]
+ }
+]

@@ -1,0 +1,145 @@
+[
+ {
+  "start": 5,
+  "end": 13,
+  "en": "Congratulations.",
+  "score": 0.46,
+  "offset": -3.55,
+  "sat": [
+   4.01,
+   4.86
+  ]
+ },
+ {
+  "start": 34,
+  "end": 57,
+  "en": "The Jupiters aren't all gathered yet...",
+  "score": 0.8,
+  "offset": -3.55,
+  "sat": [
+   6.95,
+   9.24
+  ]
+ },
+ {
+  "start": 73,
+  "end": 93,
+  "en": "But I'll get all four, I swear!",
+  "score": 0.74,
+  "offset": -3.45,
+  "sat": [
+   10.79,
+   12.79
+  ]
+ },
+ {
+  "start": 113,
+  "end": 136,
+  "en": "So fix my body!",
+  "score": 0.55,
+  "offset": -3.45,
+  "sat": [
+   14.73,
+   17.03
+  ]
+ },
+ {
+  "start": 135,
+  "end": 157,
+  "en": "Save me!",
+  "score": 0.54,
+  "offset": -3.5,
+  "sat": [
+   17.03,
+   19.23
+  ]
+ },
+ {
+  "start": 157,
+  "end": 170,
+  "en": "Alleluia!",
+  "score": 0.53,
+  "offset": -3.5,
+  "sat": [
+   19.23,
+   20.53
+  ]
+ },
+ {
+  "start": 171,
+  "end": 206,
+  "en": "I thought you'd be a little more useful than this.",
+  "score": 0.44,
+  "offset": -3.45,
+  "sat": [
+   20.53,
+   24.03
+  ]
+ },
+ {
+  "start": 206,
+  "end": 259,
+  "en": "Once you'd united the world, I could have ruled it.",
+  "score": 0.47,
+  "offset": -3.45,
+  "sat": [
+   24.03,
+   29.33
+  ]
+ },
+ {
+  "start": 259,
+  "end": 270,
+  "en": "Wh-what?",
+  "score": 0.31,
+  "offset": -3.45,
+  "sat": [
+   29.33,
+   30.43
+  ]
+ },
+ {
+  "start": 269,
+  "end": 303,
+  "en": "You act awfully high and mighty...",
+  "score": 0.32,
+  "offset": -3.5,
+  "sat": [
+   30.43,
+   33.85
+  ]
+ },
+ {
+  "start": 312,
+  "end": 338,
+  "en": "but you've got it all wrong.",
+  "score": 0.54,
+  "offset": -3.5,
+  "sat": [
+   34.76,
+   37.37
+  ]
+ },
+ {
+  "start": 346,
+  "end": 368,
+  "en": "I was the one using you.",
+  "score": 0.63,
+  "offset": -3.45,
+  "sat": [
+   38.06,
+   40.28
+  ]
+ },
+ {
+  "start": 376,
+  "end": 414,
+  "en": "Now be gone, you half-machine reject.",
+  "score": 0.7,
+  "offset": -3.5,
+  "sat": [
+   41.16,
+   44.98
+  ]
+ }
+]

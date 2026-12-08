@@ -1,0 +1,134 @@
+[
+ {
+  "start": 15,
+  "end": 27,
+  "en": "Hey, Doc.",
+  "score": 0.25,
+  "offset": -8.8,
+  "sat": [
+   10.34,
+   11.54
+  ]
+ },
+ {
+  "start": 38,
+  "end": 57,
+  "en": "I've been wondering for a while...",
+  "score": 0.39,
+  "offset": -8.8,
+  "sat": [
+   12.62,
+   14.46
+  ]
+ },
+ {
+  "start": 63,
+  "end": 88,
+  "en": "Where is this China you were born in?",
+  "score": 0.51,
+  "offset": -8.8,
+  "sat": [
+   15.08,
+   17.56
+  ]
+ },
+ {
+  "start": 92,
+  "end": 106,
+  "en": "At the far end of the east.",
+  "score": 0.66,
+  "offset": -8.85,
+  "sat": [
+   18.06,
+   19.51
+  ]
+ },
+ {
+  "start": 116,
+  "end": 161,
+  "en": "But how do you get there? The sea ends in a giant waterfall.",
+  "score": 0.7,
+  "offset": -8.85,
+  "sat": [
+   20.49,
+   24.99
+  ]
+ },
+ {
+  "start": 165,
+  "end": 201,
+  "en": "I've never seen that waterfall at the sea's end myself.",
+  "score": 0.75,
+  "offset": -8.5,
+  "sat": [
+   24.99,
+   28.63
+  ]
+ },
+ {
+  "start": 234,
+  "end": 265,
+  "en": "Perhaps it's just a fantasy we dreamed up.",
+  "score": 0.68,
+  "offset": -8.6,
+  "sat": [
+   32.04,
+   35.1
+  ]
+ },
+ {
+  "start": 283,
+  "end": 297,
+  "en": "There's still...",
+  "score": 0.64,
+  "offset": -8.8,
+  "sat": [
+   37.13,
+   38.52
+  ]
+ },
+ {
+  "start": 305,
+  "end": 330,
+  "en": "so much we don't know, huh?",
+  "score": 0.64,
+  "offset": -8.7,
+  "sat": [
+   39.21,
+   41.71
+  ]
+ },
+ {
+  "start": 331,
+  "end": 352,
+  "en": "That there is.",
+  "score": 0.68,
+  "offset": -8.6,
+  "sat": [
+   41.71,
+   43.79
+  ]
+ },
+ {
+  "start": 351,
+  "end": 376,
+  "en": "The world is a big place, Gulliver.",
+  "score": 0.76,
+  "offset": -8.65,
+  "sat": [
+   43.79,
+   46.33
+  ]
+ },
+ {
+  "start": 427,
+  "end": 448,
+  "en": "Time to set out on another adventure!",
+  "score": 0.57,
+  "offset": -8.7,
+  "sat": [
+   51.43,
+   53.59
+  ]
+ }
+]

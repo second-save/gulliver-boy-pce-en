@@ -1,0 +1,46 @@
+[
+ {
+  "start": 5,
+  "end": 11,
+  "en": "Gulliver.",
+  "score": 0.58,
+  "offset": -9.05,
+  "sat": [
+   9.51,
+   10.17
+  ]
+ },
+ {
+  "start": 39,
+  "end": 72,
+  "en": "What matters is that you polish your own heart.",
+  "score": 0.62,
+  "offset": -9.15,
+  "sat": [
+   13.1,
+   16.31
+  ]
+ },
+ {
+  "start": 142,
+  "end": 152,
+  "en": "Gulliver!",
+  "score": 0.84,
+  "offset": -9.0,
+  "sat": [
+   23.18,
+   24.18
+  ]
+ },
+ {
+  "start": 169,
+  "end": 198,
+  "en": "You've really grown, haven't you?",
+  "score": 0.78,
+  "offset": -9.0,
+  "sat": [
+   25.9,
+   28.8
+  ]
+ }
+]

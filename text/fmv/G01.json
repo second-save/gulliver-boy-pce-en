@@ -1,0 +1,442 @@
+[
+ {
+  "start": 248,
+  "end": 288,
+  "en": "Hey, Edison! Heard you're making some weird thing called \"science.\"",
+  "score": 0.32,
+  "offset": 0.0,
+  "sat": [
+   24.84,
+   28.84
+  ]
+ },
+ {
+  "start": 288,
+  "end": 338,
+  "en": "The whole town's saying you've got a screw loose!",
+  "score": 0.45,
+  "offset": 0.0,
+  "sat": [
+   28.84,
+   33.84
+  ]
+ },
+ {
+  "start": 337,
+  "end": 392,
+  "en": "Keep building weird junk all alone and you'll grow up a total loser!",
+  "score": 0.59,
+  "offset": -0.1,
+  "sat": [
+   33.84,
+   39.29
+  ]
+ },
+ {
+  "start": 393,
+  "end": 410,
+  "en": "Look who's talking!",
+  "score": 0.52,
+  "offset": 0.05,
+  "sat": [
+   39.3,
+   41.0
+  ]
+ },
+ {
+  "start": 410,
+  "end": 421,
+  "en": "Why, you little brat!",
+  "score": 0.54,
+  "offset": 0.0,
+  "sat": [
+   41.0,
+   42.1
+  ]
+ },
+ {
+  "start": 422,
+  "end": 435,
+  "en": "He's got a point!",
+  "score": 0.66,
+  "offset": 0.0,
+  "sat": [
+   42.2,
+   43.5
+  ]
+ },
+ {
+  "start": 435,
+  "end": 453,
+  "en": "Go on, tell them one more thing:",
+  "score": 0.75,
+  "offset": -0.05,
+  "sat": [
+   43.6,
+   45.4
+  ]
+ },
+ {
+  "start": 454,
+  "end": 474,
+  "en": "\"Science is amazing!\"",
+  "score": 0.6,
+  "offset": -0.05,
+  "sat": [
+   45.5,
+   47.5
+  ]
+ },
+ {
+  "start": 493,
+  "end": 546,
+  "en": "But I'm way more amazing!",
+  "score": 0.43,
+  "offset": 0.0,
+  "sat": [
+   49.3,
+   54.7
+  ]
+ },
+ {
+  "start": 872,
+  "end": 895,
+  "en": "Hey! Gulliver again?!",
+  "score": 0.49,
+  "offset": 0.25,
+  "sat": [
+   87.0,
+   89.3
+  ]
+ },
+ {
+  "start": 894,
+  "end": 926,
+  "en": "Why are you always making trouble?!",
+  "score": 0.59,
+  "offset": 0.2,
+  "sat": [
+   89.3,
+   92.5
+  ]
+ },
+ {
+  "start": 970,
+  "end": 986,
+  "en": "I'm borrowing your sheet, lady!",
+  "score": 0.59,
+  "offset": 0.2,
+  "sat": [
+   96.9,
+   98.5
+  ]
+ },
+ {
+  "start": 991,
+  "end": 1012,
+  "en": "Wait for me, Gulliver!",
+  "score": 0.64,
+  "offset": 0.2,
+  "sat": [
+   99.0,
+   101.1
+  ]
+ },
+ {
+  "start": 1063,
+  "end": 1085,
+  "en": "Slow as ever, huh?",
+  "score": 0.69,
+  "offset": 0.2,
+  "sat": [
+   106.2,
+   108.4
+  ]
+ },
+ {
+  "start": 1140,
+  "end": 1167,
+  "en": "Th-they're monsters from the darkness!",
+  "score": 0.58,
+  "offset": 0.2,
+  "sat": [
+   113.9,
+   116.6
+  ]
+ },
+ {
+  "start": 1167,
+  "end": 1176,
+  "en": "What?!",
+  "score": 0.74,
+  "offset": 0.2,
+  "sat": [
+   116.6,
+   117.5
+  ]
+ },
+ {
+  "start": 1183,
+  "end": 1197,
+  "en": "Gulliver, be careful!",
+  "score": 0.79,
+  "offset": 0.25,
+  "sat": [
+   118.2,
+   119.6
+  ]
+ },
+ {
+  "start": 1197,
+  "end": 1210,
+  "en": "Yeah, I know!",
+  "score": 0.68,
+  "offset": 0.25,
+  "sat": [
+   119.6,
+   120.9
+  ]
+ },
+ {
+  "start": 1210,
+  "end": 1241,
+  "en": "They say these things eat human souls!",
+  "score": 0.63,
+  "offset": 0.2,
+  "sat": [
+   120.9,
+   124.0
+  ]
+ },
+ {
+  "start": 1245,
+  "end": 1290,
+  "en": "But I'm not gonna live scared of monsters!",
+  "score": 0.66,
+  "offset": 0.25,
+  "sat": [
+   124.4,
+   128.9
+  ]
+ },
+ {
+  "start": 1312,
+  "end": 1329,
+  "en": "Run, Edison!",
+  "score": 0.61,
+  "offset": 0.35,
+  "sat": [
+   131.0,
+   132.7
+  ]
+ },
+ {
+  "start": 1372,
+  "end": 1378,
+  "en": "This way!",
+  "score": 0.6,
+  "offset": 0.35,
+  "sat": [
+   137.0,
+   137.6
+  ]
+ },
+ {
+  "start": 1383,
+  "end": 1403,
+  "en": "Time for that science of yours!",
+  "score": 0.5,
+  "offset": 0.4,
+  "sat": [
+   138.0,
+   140.0
+  ]
+ },
+ {
+  "start": 1405,
+  "end": 1415,
+  "en": "Okay!",
+  "score": 0.55,
+  "offset": 0.45,
+  "sat": [
+   140.2,
+   141.2
+  ]
+ },
+ {
+  "start": 1431,
+  "end": 1461,
+  "en": "Hurry, Edison!",
+  "score": 0.53,
+  "offset": 0.45,
+  "sat": [
+   142.8,
+   145.8
+  ]
+ },
+ {
+  "start": 1461,
+  "end": 1491,
+  "en": "If they catch us, we're done for!",
+  "score": 0.54,
+  "offset": 0.45,
+  "sat": [
+   145.8,
+   148.8
+  ]
+ },
+ {
+  "start": 1493,
+  "end": 1508,
+  "en": "I know!",
+  "score": 0.56,
+  "offset": 0.45,
+  "sat": [
+   149.0,
+   150.5
+  ]
+ },
+ {
+  "start": 1511,
+  "end": 1533,
+  "en": "It's gonna fly!",
+  "score": 0.53,
+  "offset": 0.45,
+  "sat": [
+   150.8,
+   153.0
+  ]
+ },
+ {
+  "start": 1555,
+  "end": 1594,
+  "en": "Ugh, this is rough!",
+  "score": 0.49,
+  "offset": 0.45,
+  "sat": [
+   155.2,
+   159.1
+  ]
+ },
+ {
+  "start": 1615,
+  "end": 1627,
+  "en": "We're flying!",
+  "score": 0.52,
+  "offset": 0.5,
+  "sat": [
+   161.2,
+   162.4
+  ]
+ },
+ {
+  "start": 1648,
+  "end": 1663,
+  "en": "No good! They've got my leg!",
+  "score": 0.6,
+  "offset": 0.55,
+  "sat": [
+   164.4,
+   165.9
+  ]
+ },
+ {
+  "start": 1668,
+  "end": 1680,
+  "en": "Haven't you got anything?!",
+  "score": 0.63,
+  "offset": 0.5,
+  "sat": [
+   166.5,
+   167.7
+  ]
+ },
+ {
+  "start": 1684,
+  "end": 1704,
+  "en": "Uh-oh... I don't like that sound.",
+  "score": 0.68,
+  "offset": 0.5,
+  "sat": [
+   168.1,
+   170.1
+  ]
+ },
+ {
+  "start": 1704,
+  "end": 1724,
+  "en": "That lever's the self-destruct!",
+  "score": 0.58,
+  "offset": 0.5,
+  "sat": [
+   170.1,
+   172.1
+  ]
+ },
+ {
+  "start": 1724,
+  "end": 1754,
+  "en": "How was I supposed to know?!\nLook down! Down!",
+  "score": 0.45,
+  "offset": 0.5,
+  "sat": [
+   172.1,
+   175.1
+  ]
+ },
+ {
+  "start": 2003,
+  "end": 2020,
+  "en": "Ugh... now I've done it.",
+  "score": 0.76,
+  "offset": 0.7,
+  "sat": [
+   199.8,
+   201.5
+  ]
+ },
+ {
+  "start": 2032,
+  "end": 2045,
+  "en": "Gulliver again?!",
+  "score": 0.67,
+  "offset": 0.7,
+  "sat": [
+   202.7,
+   204.0
+  ]
+ },
+ {
+  "start": 2058,
+  "end": 2071,
+  "en": "Toscanni heir or not,",
+  "score": 0.77,
+  "offset": 0.8,
+  "sat": [
+   205.22,
+   206.55
+  ]
+ },
+ {
+  "start": 2079,
+  "end": 2101,
+  "en": "wrecking Venice's cultural treasures is a serious crime!",
+  "score": 0.78,
+  "offset": 0.85,
+  "sat": [
+   207.27,
+   209.5
+  ]
+ },
+ {
+  "start": 2107,
+  "end": 2132,
+  "en": "This time you've gone too far! You're banished!",
+  "score": 0.55,
+  "offset": 0.85,
+  "sat": [
+   210.09,
+   212.6
+  ]
+ }
+]

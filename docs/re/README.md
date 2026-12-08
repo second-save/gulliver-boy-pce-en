@@ -117,6 +117,20 @@ of the header pattern). 312 header-pattern hits.
 - Menus print a half-width ASCII space as each item's cursor cell; the VWF draws it as slot 1, a blank 8 px cell
   like the old font (a 4 px space put every first letter under the cursor: "alk Speed").
 
+## Movies and subtitles (session 10; `tools/huvideo.py`, `tools/fmv_align.py`, `tools/movsub.py`, `tools/vwf/movsub.s`)
+- 38 HuVideo movies (scan for "HuVideo\0"): header +16 frames, 192x112, +24 = 6 vsyncs a frame. Header sector:
+  32 bytes then zeros, 3 more zero sectors; the stream starts 4 sectors on, 6 sectors a frame (tiles 0x2A00, 16
+  palettes 0x200, palette nibbles 168 high-first, OKI ADPCM 16 kHz). Movie i = Saturn G{i+1:02d} (i 0-33), 34 = OPN.
+- Player: raw sectors 0x102-0x103 loaded to $4800-$57FF (bank $69) before each movie; zero block $50B6-$54B6 free.
+  Header read `$49A8 a9 01 85 f8 / $49B0 JSR $5579` into Arcade RAM 0 (port 0). Frame counter `$75/$76`, end
+  `$77/$78`. IRQ new-frame path at $4DC1. Video BAT rows 7-20; all 16 BG palettes used; sprites free.
+- Subtitles: the header read takes 4 sectors (our data in the 3 free ones: cues, wrapped lines, per-movie glyphs),
+  copied to VRAM $4000-$4FFF; at a cue start one line a frame is drawn into a buffer at $4228 (zero block of the
+  sector loaded at $4000) and uploaded as sprite cells at VRAM $7000, SATB $7F00, sprite palette 0 colour 1 white.
+  Movies without cues (OPN: its logo is sprites) leave VRAM alone. The game sets its own SATB after a movie.
+- Cue times: Saturn cues placed by picture matching (`fmv_align.py`, numpy venv): text/fmv/Gxx.json (PCE frames).
+- wla-huc6280 assembles `$0002` as zero page (= RAM $2002 on the HuC6280): VDC ports need `$0002.w`.
+
 ## Emulator facts
 - Title ~frame 1500; New Game at 3000 (`i`); intro movies (HuVideo) to ~17000; classroom (Magic School) at ~17580,
   player in the red-haired seat; no dialogue triggers next to the teacher (unknown trigger yet).

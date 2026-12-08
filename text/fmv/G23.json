@@ -1,0 +1,57 @@
+[
+ {
+  "start": 23,
+  "end": 49,
+  "en": "That fool Fullmoon set the place on fire!",
+  "score": 0.63,
+  "offset": -8.5,
+  "sat": [
+   10.82,
+   13.38
+  ]
+ },
+ {
+  "start": 48,
+  "end": 71,
+  "en": "Nichirin, run!",
+  "score": 0.63,
+  "offset": -8.55,
+  "sat": [
+   13.38,
+   15.67
+  ]
+ },
+ {
+  "start": 131,
+  "end": 136,
+  "en": "It's hot!",
+  "score": 0.55,
+  "offset": -8.5,
+  "sat": [
+   21.6,
+   22.1
+  ]
+ },
+ {
+  "start": 137,
+  "end": 149,
+  "en": "You two, at least...",
+  "score": 0.65,
+  "offset": -8.5,
+  "sat": [
+   22.2,
+   23.4
+  ]
+ },
+ {
+  "start": 153,
+  "end": 160,
+  "en": "get out, quick!",
+  "score": 0.59,
+  "offset": -8.55,
+  "sat": [
+   23.9,
+   24.6
+  ]
+ }
+]
