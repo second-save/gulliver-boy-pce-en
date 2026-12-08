@@ -15,6 +15,7 @@ import disc  # noqa: E402
 import en_encode  # noqa: E402
 import fit  # noqa: E402
 import gbdisc  # noqa: E402
+import gfx_labels  # noqa: E402
 import names  # noqa: E402
 import satmap  # noqa: E402
 import survey  # noqa: E402
@@ -73,6 +74,10 @@ def main():
             iso[base + o:base + o + n] = out[o:o + n]
     if nskip:
         print("names not replaced (too long):", sorted(nskip))
+    for (s, k), tiles in gfx_labels.labels(orig).items():  # menu/battle buttons (tile graphics)
+        if not only or s in only:
+            name_new.setdefault(s, {})[k] = tiles
+            by_mod.setdefault(s, [])
     hit = tot = 0
     fails, squeezed = [], []
     for s, banks in sorted(by_mod.items()):

@@ -92,6 +92,19 @@ of the header pattern). 312 header-pattern hits.
 - Battle modules are copied to Arcade Card RAM early: a savestate of an older build keeps the old battle text, so
   warp from a cold boot (`tools/warp.sh` does).
 
+## Graphics text (session 8)
+- Menu/battle/shop buttons: one 224-tile record (7,168 bytes, LZ mode 2, not header-listed), same tiles and order
+  as the Saturn's SYSDATA chunk: 0x6012 record 10 (live, loaded to VRAM tile $2C0) and 0x5012 record 9 (unused
+  copy). 3-column buttons at tiles 49..157 + 196 (説明); shop 買う/売る/やめる = 178/182/186 + a borrowed column.
+  Unlike the Saturn, tile 202 is a fill tile (no マップ button). 190-194 (金 + ?) unknown, left Japanese.
+  `tools/gfx_labels.py` (ported from the Saturn) redraws them; build.py applies it. `tools/vramtiles.py` renders
+  VRAM/record tiles (pairs layout for 8x16 columns).
+- Seen on screen (cold boot): camp tabs ITEMS ? ? STATS ? SETUP, shop BUY SELL EXIT. Battle command buttons not
+  seen yet (the test battle auto-resolves).
+- Window colour names (黒 青 赤 緑 紫 灰): inline option list in 0x6012 rec 6 (`k1o黒do青do...` then 4 zero bytes,
+  6 handler pointers, code): 2 bytes per name and nothing can shift. Needs a dictionary code in the VWF (byte $80
+  is never a Shift-JIS lead: `$80 n` -> word n) or relocation. Title logo kept as drawn (as on the Saturn).
+
 ## Emulator facts
 - Title ~frame 1500; New Game at 3000 (`i`); intro movies (HuVideo) to ~17000; classroom (Magic School) at ~17580,
   player in the red-haired seat; no dialogue triggers next to the teacher (unknown trigger yet).

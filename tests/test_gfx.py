@@ -1,0 +1,18 @@
+"""gfx_labels: planar pixel get/set round-trip, and the redraw touches only button tiles (49-189, 196-201)."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import gbdisc  # noqa: E402
+import gfx_labels as g  # noqa: E402
+
+t = bytearray(64)
+for v in range(16):
+    g.set_px(t, (0,), 3, 9, v)
+    assert g.get_px(t, (0,), 3, 9) == v
+d = gbdisc.load()
+for (s, k), new in g.labels(d).items():
+    old = gbdisc.decode(d, *gbdisc.resources(d, s, s * 2048 + gbdisc.MODULE)[k])
+    changed = {i // 32 for i in range(len(old)) if old[i] != new[i]}
+    assert changed and all(49 <= n < 190 or 196 <= n < 202 for n in changed), (hex(s), sorted(changed))
+print("gfx ok")

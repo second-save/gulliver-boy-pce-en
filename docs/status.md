@@ -1,4 +1,4 @@
-# Status (2026-12-08, session 6 end)
+# Status (2026-12-08, session 8 end)
 
 - **Phase:** 7-8. `python3 -X utf8 tools/build.py` -> build/en (all text English except graphics and debug
   menus); warp tool works (tools/warp.sh); in-game QA: classroom, camp menu, a test battle. Next: shop/inn/save QA
@@ -105,7 +105,14 @@
   "Huh? Hey! Misty!..." -> San Marco dev room, narration English and fits); the developers walk around, none
   talked to yet (their messages: text/pce_only.json 0x2142/22-23, 0x3a02/81-83).
 
+## Session 8 (2026-12-08)
+- Graphics text: menu/shop/battle buttons redrawn in English (tools/gfx_labels.py, ported from the Saturn; same
+  224-tile record, 0x6012 rec 10 + 0x5012 rec 9; tests/test_gfx.py). Seen on a cold boot: camp tabs, shop
+  BUY/SELL/EXIT. docs/re/README.md "Graphics text".
+
 ## Next
+0a. Window colour names (2-byte slots, docs/re/README.md "Graphics text"): dictionary code `$80 n` in tools/vwf/vwf.s.
+    Battle command buttons on screen (a battle that shows the command row).
 0. More QA by warp: a story battle with a boss line, other towns' shops (prices/item lists), selling, the
    dev room staff talks (reroute a talk handler with TM2_JMP rather than chasing walkers); map ids/entries from the lib $24 call scan; NPCs by walking (tools/step.sh) or rerouted
    talk handlers (TM2_JMP, handlers from the module's event table).
