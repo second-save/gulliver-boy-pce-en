@@ -128,6 +128,13 @@
   in the black band under the picture. Seen: the whole intro (G01) subtitled, classroom sprites fine afterwards.
   Not seen yet: the other 23 subtitled movies (timings are picture-matched, offsets in text/fmv/Gxx.json).
 
+## Session 11 (2026-12-09): v1.0 release prep
+- Visual QA round (docs/visual-qa-brief.md, work/qa/): fixed the shop list (rows after the first started 8 px
+  right: control code $64 now clears the VWF half-column flag), place-name banners centred (tools/names.py
+  `banner`: leading spaces for the Japanese width), battle pop-ups and status icons redrawn (tools/gfx_battle.py,
+  0x4022 res 63). Checked against the original: the camp STATS screen is that empty there too.
+- Release: tools/make_patch.py (xdelta for Track 02 + zip with docs/release_readme.txt), README media in docs/media.
+
 ## Next
 0. Watch the other subtitled movies (warp to their story points or play them in the player with TM2_JMP).
 0. More QA by warp: battle submenus (HAND targets, ITEMS, STATS) from the cave battle, a story battle with a boss line, other towns' shops (prices/item lists), selling, the

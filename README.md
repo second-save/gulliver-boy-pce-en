@@ -25,7 +25,7 @@ where it happened help most.
 | Story and dialogue | English (the whole script) |
 | Menus, items, skills, enemies, places | English |
 | Movies | English subtitles in the 24 movies with dialogue, drawn under the picture |
-| Text drawn as graphics | English: menu, shop and battle buttons |
+| Text drawn as graphics | English: menu, shop and battle buttons, battle pop-ups and status icons |
 | Title screen | English in the original |
 | Logos, copyright screen | Japanese, left as drawn |
 | Debug menus | Japanese (not reachable in normal play) |

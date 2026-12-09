@@ -15,6 +15,7 @@ import disc  # noqa: E402
 import en_encode  # noqa: E402
 import fit  # noqa: E402
 import gbdisc  # noqa: E402
+import gfx_battle  # noqa: E402
 import gfx_labels  # noqa: E402
 import movsub  # noqa: E402
 import names  # noqa: E402
@@ -80,7 +81,7 @@ def main():
         cur = name_new.get(0x6012, {}).get(6) or gbdisc.decode(orig, *gbdisc.resources(orig, 0x6012, 0x6012 * 2048 + gbdisc.MODULE)[6])
         name_new.setdefault(0x6012, {})[6] = vwf_patch.dict_words(cur)
         by_mod.setdefault(0x6012, [])
-    for (s, k), tiles in gfx_labels.labels(orig).items():  # menu/battle buttons (tile graphics)
+    for (s, k), tiles in (gfx_labels.labels(orig) | gfx_battle.popups(orig)).items():  # buttons, battle pop-ups
         if not only or s in only:
             name_new.setdefault(s, {})[k] = tiles
             by_mod.setdefault(s, [])

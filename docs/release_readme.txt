@@ -11,7 +11,8 @@ WHAT IS TRANSLATED
   Story and dialogue ................ English (the whole script)
   Menus, items, skills, enemies ..... English
   Movie subtitles ................... English subtitles in the 24 movies with dialogue
-  Text drawn as graphics ............ English (menu, shop and battle buttons)
+  Text drawn as graphics ............ English (menu, shop and battle buttons, battle pop-ups and
+                                      status icons)
   Title screen ...................... already English in the original
   Logos, copyright screen ........... left as drawn (Japanese)
   Debug menus ....................... left in Japanese (not reachable in normal play)

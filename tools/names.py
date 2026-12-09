@@ -214,12 +214,30 @@ def _stat_labels():
     return jp, en
 
 
+NOT_BANNERS = {"ガリバー", "ジュドー", "オスカル", "マッスル"}  # names in name fields: stay left-aligned
+
+
+def banner(data, off, n, jp):
+    """Place-name banners (map entry): a lone string, 00 00 00 00 before and 00 after, 6+ bytes. The game centres
+    them for the Japanese width (12 px a character), so the English gets leading spaces to stay centred."""
+    return (n >= 6 and off >= 4 and data[off - 4:off] == bytes(4) and off + n < len(data) and data[off + n] == 0
+            and jp not in NOT_BANNERS)
+
+
+def centred(en, jp, n):
+    """English with leading spaces (4 px each) centring it in the Japanese text's width, within n bytes."""
+    lead = round((12 * len(jp) - en_encode.measure(en)) / 2 / en_encode.WIDTH[" "])
+    return " " * max(0, min(lead, n - len(en))) + en
+
+
 def patch(data, found):
     """-> (new data, [(offset, Japanese, English, reason)] not replaced)."""
     jp, en = _stat_labels()
     data, skipped = bytearray(data.replace(jp, en)), []
     for off, n, jp in found:
         en = english(jp)
+        if en and banner(data, off, n, jp):
+            en = centred(en, jp, n)
         b = encode(en, n) if en else None
         if b is None:
             skipped.append((off, jp, en, "no English" if not en else "too long"))

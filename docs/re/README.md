@@ -117,6 +117,13 @@ of the header pattern). 312 header-pattern hits.
 - Menus print a half-width ASCII space as each item's cursor cell; the VWF draws it as slot 1, a blank 8 px cell
   like the old font (a 4 px space put every first letter under the cursor: "alk Speed").
 
+- Battle pop-ups/icons (session 11): module 0x4022 res 63 (LZ) = 3 bytes + 24 sprite patterns, VRAM $90-$A7
+  (ミス! 魅 ショ|ック!! GO|OD! arrow 酔 毒 眠 盲 黙 氷 燃 早 体 攻 防 運 賢); tools/gfx_battle.py.
+- Text control code $64 sets the position without clearing $84 bit 4; the next code then skips a column when the
+  bit is set. Narrow English leaves it set at line ends, so the VWF's ctrl hook clears it on $64.
+- Place-name banners are centred by the game for the Japanese length (12 px a character from a fixed start):
+  tools/names.py pads English with leading spaces (lone 00-delimited strings of 6+ bytes).
+
 ## Movies and subtitles (session 10; `tools/huvideo.py`, `tools/fmv_align.py`, `tools/movsub.py`, `tools/vwf/movsub.s`)
 - 38 HuVideo movies (scan for "HuVideo\0"): header +16 frames, 192x112, +24 = 6 vsyncs a frame. Header sector:
   32 bytes then zeros, 3 more zero sectors; the stream starts 4 sectors on, 6 sectors a frame (tiles 0x2A00, 16

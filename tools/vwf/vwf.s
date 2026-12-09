@@ -170,7 +170,11 @@ word:   phy
         tam #$20
         ply
         jmp $8663               ; same exit as the half-width path
-ctrl:   jmp $859F
+ctrl:   cmp #$64                ; $64 = set position: the half-filled column left by narrow English glyphs is
+        bne +                   ; meaningless there, and later codes skip a column for it (shop rows after a
+        rmb4 $84                ; price started 8 px right)
++       clc                     ; $859F was reached by BCC: carry clear
+        jmp $859F
 sjis:   pha
         lda #$FE                ; v_col $FE: a kanji is drawn last (its half column = 4 px, see found)
         sta v_col
