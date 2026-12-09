@@ -103,7 +103,8 @@ of the header pattern). 312 header-pattern hits.
 - Seen on screen (cold boot): camp tabs ITEMS ? ? STATS ? SETUP, shop BUY SELL EXIT, battle command row
   HAND ? ITEMS DEF RUN STATS (original 左手 ? 道具 守る 逃げる 状態: the "?" is the original's).
 - Real battle recipe (session 9): `tools/warp.sh CUE OUT 24d 10 450` (module 0x782 = maps 0x24D-0x251, a cave),
-  then from its warp.mss `TM2_KEYS="10-200:up;210-400:down;410-600:up"` -> "Felinor appeared!" at ~560; in battle
+  then from its warp.mss `TM2_KEYS="10-200:up;210-400:down;410-600:up"` (current build: every range +31 frames, see
+  below) -> "Felinor appeared!" at ~560; in battle
   only short presses register (`TM2_MASH="i:700-920:60"`, held keys are ignored); the command row shows at ~1900
   with `TM2_MASH="i:1300-2600:90"` from frame 925. Same frames on the original disc.
 - The battle-test map's (0x36) battles are demo battles ("模範バトル"): its map event type $10 ($8C5B, looked up by
@@ -117,8 +118,11 @@ of the header pattern). 312 header-pattern hits.
 - Menus print a half-width ASCII space as each item's cursor cell; the VWF draws it as slot 1, a blank 8 px cell
   like the old font (a 4 px space put every first letter under the cursor: "alk Speed").
 
-- Battle pop-ups/icons (session 11): module 0x4022 res 63 (LZ) = 3 bytes + 24 sprite patterns, VRAM $90-$A7
-  (ミス! 魅 ショ|ック!! GO|OD! arrow 酔 毒 眠 盲 黙 氷 燃 早 体 攻 防 運 賢); tools/gfx_battle.py.
+- Battle pop-ups/icons (session 11): 24 sprite patterns at VRAM $90-$A7 (ミス! 魅 ショ|ック!! GO|OD! arrow 酔 毒 眠 盲
+  黙 氷 燃 早 体 攻 防 運 賢). The game decodes them from a 3-plane LZ copy in **every map module** (103 copies, header
+  18 00 07); module 0x4022 res 63 holds a 4-plane copy that is not what battles show. tools/gfx_battle.py redraws all.
+- Random encounters shift when a map module's bytes change (load timing feeds the RNG): re-find the recipe's key
+  offset (a cold warp + up/down from frame 10+d; d = 31 gave a battle after the pop-up change).
 - Text control code $64 sets the position without clearing $84 bit 4; the next code then skips a column when the
   bit is set. Narrow English leaves it set at line ends, so the VWF's ctrl hook clears it on $64.
 - Place-name banners are centred by the game for the Japanese length (12 px a character from a fixed start):

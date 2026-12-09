@@ -15,7 +15,7 @@ where it happened help most.
 |---|---|
 | ![Title](docs/media/title.png) | ![Dialogue](docs/media/dialogue.png) |
 | ![Shop](docs/media/shop.png) | ![Camp menu](docs/media/menu.png) |
-| ![Battle commands](docs/media/battle.png) | ![Battle message](docs/media/battle2.png) |
+| ![Battle commands](docs/media/battle.png) | ![Battle pop-up](docs/media/battle2.png) |
 | ![Movie subtitles](docs/media/movie.png) | ![Movie subtitles](docs/media/movie2.png) |
 
 ## Translation status
