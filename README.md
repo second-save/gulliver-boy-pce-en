@@ -42,8 +42,8 @@ track) changes. Apply the patch to it with any xdelta3 patcher (Delta Patcher, x
 the original `.cue`.
 
 Base image (Redump, BIN/CUE): `Kuusou Kagaku Sekai Gulliver Boy (Japan) (Rev 3) (Track 02).bin`, 501,841,536 bytes,
-CRC32 67289f7b, SHA-1 4d4ff6f8fa1202b8dd2a799b21a0553b6ef2ab6d. Patched: CRC32 8df0582f, SHA-1
-c13367e55b3148d1bb4b2e667716dedc1b224849. MD5s are in the zip's README.
+CRC32 67289f7b, SHA-1 4d4ff6f8fa1202b8dd2a799b21a0553b6ef2ab6d. Patched: CRC32 8f2b0ede, SHA-1
+e399789f4b603104a06c2635ead537a582e7d481. MD5s are in the zip's README.
 
 Needs a Super CD-ROM² System Card 3.0, like the original. Tested in Mesen 2. Start a new game: savestates made
 before patching keep the old code and won't show the translation.

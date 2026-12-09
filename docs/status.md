@@ -134,6 +134,9 @@
   `banner`: leading spaces for the Japanese width), battle pop-ups and status icons redrawn (tools/gfx_battle.py,
   0x4022 res 63). Checked against the original: the camp STATS screen is that empty there too.
 - Release: tools/make_patch.py (xdelta for Track 02 + zip with docs/release_readme.txt), README media in docs/media.
+- Pop-ups were still Japanese in game: battles use the 3-plane copy in every map module (103), now all redrawn.
+- QA round 2 (26 full-size sheets, work/qa/tour from tour3): all ok, qa_gate check passes on the release build.
+- v1.0 published 2026-12-09 at github.com/second-save/gulliver-boy-pce-en.
 
 ## Next
 0. Watch the other subtitled movies (warp to their story points or play them in the player with TM2_JMP).
