@@ -1,6 +1,6 @@
 """movsub.py: movie subtitles (tools/vwf/movsub.s + text/fmv/Gxx.json) -> the disc image.
 
-    apply(iso: bytearray) -> patches the movie player (raw sectors 0x102-0x103, $4800-$57FF) and writes each
+    apply(iso: bytearray) -> patches both movie players ($4800-$57FF in bank $69) and writes each
                              subtitled movie's data into its header sector + the 3 free sectors after it.
     python3 tools/movsub.py -> self-check (sizes, layout) for every movie
 
@@ -21,19 +21,25 @@ sys.path.insert(0, str(HERE))
 import en_encode  # noqa: E402
 import huvideo  # noqa: E402
 
-PLAYER = 0x81000            # disc offset of $4800 (sectors 0x102-0x103)
-FREE = (0x50B6, 0x54B7)     # zero block of the player
-ORIG = {0x49A9: b"\x01", 0x49B0: bytes.fromhex("207955"), 0x4DC1: bytes.fromhex("1f6e0817")}
+# ISO offset -> (start of unused space, exclusive limit, original instructions at each hook)
+PLAYERS = {
+    0x81000: (0x50B6, 0x54B7, {0x49A9: b"\x01", 0x49B0: bytes.fromhex("207955"),
+                               0x4DC1: bytes.fromhex("1f6e08176e20984f200f4f")}),
+    0x101000: (0x50DA, 0x54D9, {0x49B2: b"\x01", 0x49BE: bytes.fromhex("ad1080"),
+                                0x4D98: bytes.fromhex("1f6e08176e20b14f20fc4e")}),
+}
 VRAM = 0x4000
 ADV, FONT, TEXT_END = 0x0F00, 0x1000, 0x0F00
 WIDTH = 240                 # pixels per line (sprites cover 256; the code needs pen < 248)
 X_LEFT = 8                  # line start = X_LEFT + (WIDTH - line width) / 2
 
 
-def assemble():
+def assemble(player):
+    start, limit, hooks = PLAYERS[player]
+    flags = ["-D", "SUPER_CD=1"] if player == 0x101000 else []
     with tempfile.TemporaryDirectory() as t:
         obj, link, out = (os.path.join(t, n) for n in ("m.o", "m.link", "m.bin"))
-        subprocess.run(["wla-huc6280", "-o", obj, "movsub.s"], cwd=HERE / "vwf", check=True)
+        subprocess.run(["wla-huc6280", *flags, "-o", obj, "movsub.s"], cwd=HERE / "vwf", check=True)
         Path(link).write_text(f"[objects]\n{obj}\n")
         subprocess.run(["wlalink", "-S", "-r", link, out], check=True, capture_output=True)
         binary = Path(out).read_bytes()
@@ -42,8 +48,12 @@ def assemble():
             p = line.split()
             if len(p) == 2 and ":" in p[0]:
                 sym[p[1]] = int(p[0].split(":")[1], 16)
-    assert sym["end"] <= FREE[1], f"movsub code ends at {sym['end']:#x}"
-    ranges = [(0x49A9, 1), (0x49B0, 3), (0x4DC1, 5), (FREE[0], sym["end"] - FREE[0])]
+    if player == 0x101000:
+        assert sym["code_end"] <= 0x54B6, "Super CD renderer overlaps state"
+    assert sym["end"] <= limit, f"movsub code ends at {sym['end']:#x}"
+    # Check all displaced IRQ instructions, but only write JSR + BRA over the first five bytes.
+    ranges = [(a, min(len(data), 5)) for a, data in hooks.items()]
+    ranges.append((start, sym["end"] - start))
     return [(a, binary[a - 0x4000:a - 0x4000 + n]) for a, n in ranges]
 
 
@@ -108,12 +118,17 @@ def subtitled():
     return {int(p.stem[1:]) - 1: json.loads(p.read_text()) for p in sorted((ROOT / "text/fmv").glob("G*.json"))}
 
 
-def apply(iso):
-    for a, data in assemble():
-        o = PLAYER + a - 0x4800
-        want = ORIG.get(a, b"\0" * len(data))
+def patch_player(iso, player):
+    for a, data in assemble(player):
+        o = player + a - 0x4800
+        want = PLAYERS[player][2].get(a, b"\0" * len(data))
         assert iso[o:o + len(want)] == want, f"player {a:#x} not original"
         iso[o:o + len(data)] = data
+
+
+def apply(iso):
+    for player in PLAYERS:
+        patch_player(iso, player)
     ms = huvideo.movies(bytes(iso))
     for i, cues in subtitled().items():
         sector, frames = ms[i]
@@ -123,8 +138,8 @@ def apply(iso):
 
 
 if __name__ == "__main__":
-    code = assemble()
-    print("code:", [(hex(a), len(d)) for a, d in code])
+    for player in PLAYERS:
+        print(hex(player), [(hex(a), len(d)) for a, d in assemble(player)])
     d = huvideo.ISO.read_bytes()
     ms = huvideo.movies(d)
     for i, cues in subtitled().items():

@@ -1,13 +1,11 @@
 ; Gulliver Boy (PC Engine CD) movie subtitles: sprites in the black band under the HuVideo picture.
-; Patched into the movie player (2 raw sectors at disc 0x102, loaded to $4800-$57FF in bank $69 before each movie;
-; its zero block $50B6-$54B6 is untouched while a movie plays) by tools/movsub.py (docs/re/README.md "Movies").
+; Both players load at $4800-$57FF in bank $69: Arcade Card (sector $102) or Super CD-ROM2 ($202).
 ;
-; Each movie's header sector + the 3 free sectors after it (data built by tools/movsub.py) are read into Arcade
-; RAM 0-$1FFF with the header and copied to VRAM $4000-$4FFF (byte b at word $4000 + b/2, free during movies):
+; Header + 3 free sectors go to Arcade RAM 0-$1FFF or Super CD RAM at $8000, then to VRAM $4000-$4FFF:
 ;   byte $20 = cue count; $22: per cue start, end (frames, $75/$76), line 0, line 1 (VRAM word address, 0 = none)
 ;   line: word x0 | count << 8, then one glyph per word; ADV ($4780 + g) = advance; FONT ($4800 + g*16 + r) =
 ;   row r (0-11) of glyph g, MSB = left pixel.
-; Per movie frame (vsync IRQ path at $4DC1): at a cue start one line is drawn per frame into buf (12 rows x 32
+; Per movie frame (IRQ at $4DC1 or $4D98): at a cue start one line is drawn per frame into buf (12 rows x 32
 ; columns of 8 px) and uploaded as plane 0 of 16 sprite cells; 8 sprites of 32x16 per line, palette 0 colour 1.
 
 .MEMORYMAP
@@ -30,6 +28,16 @@ BANKS 1
 .DEFINE YLINE 176       ; screen y of the first line (picture ends at 168); a single line sits 8 px lower
 
 ; ---- player patches ------------------------------------------------------------------------------------
+.IFDEF SUPER_CD
+.ORGA $49B2
+        .db 4
+.ORGA $49BE
+        jsr hdr                 ; after CD_READ succeeds, replaces LDA $8010
+.ORGA $4D98
+        jsr frame
+        .db $80, $06            ; BRA $4DA3
+.DEFINE STATE $54B6             ; keep clear of the Super CD fade routine through $50D8
+.ELSE
 .ORGA $49A9
         .db 4                   ; header read: 4 sectors (was 1)
 .ORGA $49B0
@@ -37,33 +45,48 @@ BANKS 1
 .ORGA $4DC1
         jsr frame               ; was BBR1 $6E,$4DCC / RMB1 $6E / JSR $4F98 / JSR $4F0F (moved into frame)
         .db $80, $06            ; BRA $4DCC
+.DEFINE STATE $50B6
+.ENDIF
 
 ; ---- code + data in the zero block ----------------------------------------------------------------------
 ; variables as constants (labels + 1 would assemble as zero page)
-.DEFINE v_st   $50B6
-.DEFINE v_n    $50B7
-.DEFINE v_ci   $50B8
-.DEFINE v_cs   $50B9            ; cue: start, end, line 0, line 1 (read together by load)
-.DEFINE v_ce   $50BB
-.DEFINE v_l0   $50BD
-.DEFINE v_l1   $50BF
-.DEFINE v_k    $50C1
-.DEFINE v_y    $50C2
-.DEFINE v_x    $50C4
-.DEFINE v_tp   $50C6
-.DEFINE v_pen  $50C8
-.DEFINE v_cnt  $50C9
-.DEFINE v_lp   $50CA
-.DEFINE v_g    $50CC
-.DEFINE v_adv  $50CD
-.DEFINE v_t    $50CE
-.DEFINE v_q    $50CF
-.DEFINE v_lo   $50D0
-.DEFINE v_cell $50D1
+.DEFINE v_st   STATE+$00
+.DEFINE v_n    STATE+$01
+.DEFINE v_ci   STATE+$02
+.DEFINE v_cs   STATE+$03            ; cue: start, end, line 0, line 1 (read together by load)
+.DEFINE v_ce   STATE+$05
+.DEFINE v_l0   STATE+$07
+.DEFINE v_l1   STATE+$09
+.DEFINE v_k    STATE+$0B
+.DEFINE v_y    STATE+$0C
+.DEFINE v_x    STATE+$0E
+.DEFINE v_tp   STATE+$10
+.DEFINE v_pen  STATE+$12
+.DEFINE v_cnt  STATE+$13
+.DEFINE v_lp   STATE+$14
+.DEFINE v_g    STATE+$16
+.DEFINE v_adv  STATE+$17
+.DEFINE v_t    STATE+$18
+.DEFINE v_q    STATE+$19
+.DEFINE v_lo   STATE+$1A
+.DEFINE v_cell STATE+$1B
 ; 384 bytes: rows 0-7 at q*8 + r, rows 8-11 at 256 + q*4 + r - 8. In the zero block $4228-$43C7 of the sector
 ; loaded at $4000 with the player (disc sector 0x82), also untouched while a movie plays
 .DEFINE buf    $4228
 
+.IFDEF SUPER_CD
+.ORGA $50DA
+hdr:    lda $8020               ; the player already mapped the header bank
+        bne +
+        lda #$FF
+        sta v_st
+        lda $8010
+        rts
++       php
+        sei
+        jmp upload
+.ORGA $50FD
+.ELSE
 .ORGA $50B6
         .dsb 28, 0
 hdr:    jsr $5579
@@ -85,6 +108,8 @@ hdr:    jsr $5579
         stz $1A02               ; base 0 (the player sets its own address next)
         stz $1A03
         stz $1A04
+.ENDIF
+upload:
         st0 #0
         st1 #<DATA
         st2 #>DATA
@@ -125,9 +150,14 @@ hdr:    jsr $5579
         st0 #$13                ; SATB DMA from our (empty) table
         st1 #<SATB
         st2 #>SATB
+.IFDEF SUPER_CD
+        plp
+        lda $8010               ; restore the original frame count load
+.ELSE
         pla
         tam #$10
         plp
+.ENDIF
         rts
 
 ; setr: VRAM read address = A/X, data register selected. VDC ports are written $0002.w: a plain $0002 assembles
@@ -158,10 +188,15 @@ load:   lda v_ci                ; cue v_ci -> v_cs, v_ce, v_l0, v_l1
         bne -
         rts
 
-frame:  bbr1 $6E, +             ; the player's own code from $4DC1
+frame:  bbr1 $6E, +             ; displaced player code
         rmb1 $6E
+.IFDEF SUPER_CD
+        jsr $4FB1
+        jsr $4EFC
+.ELSE
         jsr $4F98
         jsr $4F0F
+.ENDIF
 +       lda v_st
         bmi done
         beq idle
@@ -499,4 +534,9 @@ uc:     st0 #0                  ; MAWR = PAT + cell * 64
         and #15
         bne uc
         rts
-end:                            ; must stay <= $54B7 (tools/movsub.py)
+.IFDEF SUPER_CD
+code_end:
+.ORGA STATE
+        .dsb 28, 0
+.ENDIF
+end:

@@ -132,9 +132,14 @@ of the header pattern). 312 header-pattern hits.
 - 38 HuVideo movies (scan for "HuVideo\0"): header +16 frames, 192x112, +24 = 6 vsyncs a frame. Header sector:
   32 bytes then zeros, 3 more zero sectors; the stream starts 4 sectors on, 6 sectors a frame (tiles 0x2A00, 16
   palettes 0x200, palette nibbles 168 high-first, OKI ADPCM 16 kHz). Movie i = Saturn G{i+1:02d} (i 0-33), 34 = OPN.
-- Player: raw sectors 0x102-0x103 loaded to $4800-$57FF (bank $69) before each movie; zero block $50B6-$54B6 free.
+- Both players load to $4800-$57FF in bank $69. Arcade Card: raw sectors 0x102-0x103, $50B6-$54B6 free.
   Header read `$49A8 a9 01 85 f8 / $49B0 JSR $5579` into Arcade RAM 0 (port 0). Frame counter `$75/$76`, end
   `$77/$78`. IRQ new-frame path at $4DC1. Video BAT rows 7-20; all 16 BG palettes used; sprites free.
+- Super CD without Arcade Card: sectors 0x202-0x203. The count at $49B2 feeds CD_READ into the bank
+  already mapped at $8000. Hook $49BE after the error check, then replay LDA $8010 on both paths.
+  Keep the fade routine through $50D8 intact. Code starts at $50DA, state at $54B6. The frame IRQ
+  at $4D98 calls $4FB1 and $4EFC. To test a movie, break at $4994 in this player and set $206A-$206C
+  to the three sector bytes from the desired four-byte entry at $48D6 (ID followed by little-endian LBA).
 - Subtitles: the header read takes 4 sectors (our data in the 3 free ones: cues, wrapped lines, per-movie glyphs),
   copied to VRAM $4000-$4FFF; at a cue start one line a frame is drawn into a buffer at $4228 (zero block of the
   sector loaded at $4000) and uploaded as sprite cells at VRAM $7000, SATB $7F00, sprite palette 0 colour 1 white.
