@@ -81,6 +81,16 @@ def main():
         cur = name_new.get(0x6012, {}).get(6) or gbdisc.decode(orig, *gbdisc.resources(orig, 0x6012, 0x6012 * 2048 + gbdisc.MODULE)[6])
         name_new.setdefault(0x6012, {})[6] = vwf_patch.dict_words(cur)
         by_mod.setdefault(0x6012, [])
+    # play-time clock (camp SETUP screen; two copies of the menu code): `ROR A / LDA #':' / BCC +2 / LDA #' '`
+    # blinks the colon to a half-width space, 8 px in the VWF against 2 px for ':', so the minutes jumped every
+    # second (issue #2). LDA #' ' -> LDA #':': a steady colon.
+    for s in (0x5012, 0x6012):
+        if not only or s in only:
+            cur = name_new.get(s, {}).get(6) or gbdisc.decode(orig, *gbdisc.resources(orig, s, s * 2048 + gbdisc.MODULE)[6])
+            blink = bytes.fromhex("6aa93a9002a920")
+            assert cur.count(blink) == 1, hex(s)
+            name_new.setdefault(s, {})[6] = cur.replace(blink, bytes.fromhex("6aa93a9002a93a"))
+            by_mod.setdefault(s, [])
     for (s, k), tiles in (gfx_labels.labels(orig) | gfx_battle.popups(orig)).items():  # buttons, battle pop-ups
         if not only or s in only:
             name_new.setdefault(s, {})[k] = tiles

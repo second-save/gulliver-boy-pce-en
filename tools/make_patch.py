@@ -10,7 +10,7 @@ import zipfile
 import zlib
 from pathlib import Path
 
-VERSION = "1.0"
+VERSION = "1.0.1"
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "Kuusou Kagaku Sekai Gulliver Boy (Japan) (Rev 3) (Track 02).bin"
 ORIG = ROOT / "Kso-Kagaku-Sekai-Gulliver-Boy_TurboGrafx-CD_JA_Rev-3" / NAME

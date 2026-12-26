@@ -138,6 +138,17 @@
 - QA round 2 (26 full-size sheets, work/qa/tour from tour3): all ok, qa_gate check passes on the release build.
 - v1.0 published 2026-12-09 at github.com/second-save/gulliver-boy-pce-en.
 
+## Session 12 (2026-12-26): v1.0.1 (built, not published) for GitHub issues #1 and #2
+- #1 save slot prompt "Save here. Is that OK?" showed はい: the `"o|はい| "` context key (text/pce_names.json) was
+  deleted in fab75d9 when its " Yes" pad was meant to be dropped; restored as "Yes" (inline `o はい o いいえ` in
+  every map module's save script, decoded offsets 0x249/0x31c). Other `oはい` hits are debug modules only.
+- #2 SETUP play time: the menu code (0x6012 rec 6 + 0x5012 rec 6, `ROR A / LDA #':' / BCC / LDA #' '`) blinks
+  the colon to a half-width space = 8 px VWF cell vs 2 px ':' -> minutes jumped. build.py now loads ':' both ways
+  (steady colon; no free ASCII slot for a 2 px blank).
+- Seen on a cold boot (warp 237 10, walk up, mash i; camp menu -> SETUP): "Yes No" with cursor, steady "0:01".
+  Test runs used a renamed cue (gbtest.cue) so the shared Mesen Saves/ .sav of this game was never touched.
+- tools/make_patch.py VERSION 1.0.1, README patched hashes updated. Release zip in build/release, not published.
+
 ## Next
 0. Watch the other subtitled movies (warp to their story points or play them in the player with TM2_JMP).
 0. More QA by warp: battle submenus (HAND targets, ITEMS, STATS) from the cave battle, a story battle with a boss line, other towns' shops (prices/item lists), selling, the
